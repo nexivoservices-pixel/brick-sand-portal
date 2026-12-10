@@ -38,7 +38,8 @@ async function loadBase(){
  S.sites=ok(await SB.from('bsb_sites').select('*').order('created_at',{ascending:false}));
  const mine=S.users.find(u=>u.id===S.uid);if(mine&&mine.role!=='Admin')S.sites=S.sites.filter(x=>mine.pr.includes(x.id));
  const ms=await all(()=>SB.from('bsb_task_materials').select('site_id,amount,created_at').order('id'));
- const ts=await all(()=>SB.from('bsb_site_tasks').select('site_id,created_by,work_date').order('id'));
+ const ts=await all(()=>SB.from('bsb_site_tasks').select('site_id,created_by,work_date,created_at').order('id'));
+ const isT=x=>ymd(new Date(x))===T;S.today={n:ts.filter(x=>isT(x.created_at)).length,cost:sum(ms.filter(x=>isT(x.created_at)),x=>x.amount)};
  S.totals={};S.sites.forEach(s=>S.totals[s.id]={cost:0,month:0,tasks:0,last:'',mine:0});
  const m0=T.slice(0,7);
  ms.forEach(m=>{const t=S.totals[m.site_id];if(!t)return;t.cost+=+m.amount||0;if(String(m.created_at).slice(0,7)===m0)t.month+=+m.amount||0});
@@ -78,7 +79,7 @@ function sheet(title,body,okLabel,onOk,extra){SHEET={onOk,busy:0};const p=$('#sh
   const btn=$('#sf [type=submit]');const f=Object.fromEntries(new FormData($('#sf')));btn.disabled=true;
   try{const r=await SHEET.onOk(f);if(r!==false)close()}catch(err){toast(err.message||'Could not save')}finally{if(btn)btn.disabled=false}};
  hydrate(p);}
-function close(){$('#sheet').classList.remove('on');document.body.style.overflow='';SHEET=null}
+function close(){$('#sheet').classList.remove('on');document.body.style.overflow='';const was=SHEET;SHEET=null;if(was&&S.dirty){S.dirty=false;render()}}
 const inp=(n,l,v='',t='text',x='')=>`<label class="fl"><span>${l}</span><input class="in" name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'inputmode="decimal" step="any"':''} ${x}></label>`;
 const sel=(n,l,opts,v='')=>`<label class="fl"><span>${l}</span><select class="in" name="${n}">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
 const wa=(p,t)=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='92'+d.slice(1);return`https://wa.me/${d}?text=${encodeURIComponent(t)}`};
@@ -90,21 +91,26 @@ function siteCard(s){const t=S.totals[s.id]||{};const eng=engineersOf(s.id).map(
  return`<button class="card pc" data-a="go" data-id="p-${s.id}"><div class="row"><div class="ic">${I('road')}</div><div style="flex:1;display:grid;gap:2px"><b style="font-size:16px">${esc(s.name)}</b><span class="tiny">${esc(s.kind)}${s.location?' · '+esc(s.location):''}</span></div>${s.status!=='Active'?`<span class="pill">${esc(s.status)}</span>`:''}</div>
  <div class="g2"><div><div class="tiny">${isAdmin()?'Total cost':'Site cost'}</div><b style="font-size:18px">${rs(t.cost)}</b></div><div><div class="tiny">Site tasks</div><b style="font-size:18px">${t.tasks||0}</b>${!isAdmin()&&t.mine?` <span class="tiny">(${t.mine} by you)</span>`:''}</div></div>
  <div class="tiny">${t.last?'Last work '+fd(t.last):'No work logged yet'}${isAdmin()?' · '+(eng?esc(eng):'no engineer assigned'):''}</div></button>`}
-V.home=()=>{const list=S.sites.filter(s=>(S.tab.f||'Active')==='All'||s.status===(S.tab.f||'Active'));const tot=sum(S.sites,s=>(S.totals[s.id]||{}).cost),mon=sum(S.sites,s=>(S.totals[s.id]||{}).month);
+V.home=()=>{const nudge=isAdmin()&&S.noCode?`<div class="card row" style="background:var(--sand2);border-color:transparent"><div style="flex:1"><b>Make your recovery code</b><div class="tiny">So you can reset your own password if you forget it.</div></div><button class="btn sm" data-a="newCode">Make it now</button></div>`:'';
+ const td=S.today||{n:0,cost:0};const list=S.sites.filter(s=>(S.tab.f||'Active')==='All'||s.status===(S.tab.f||'Active'));const tot=sum(S.sites,s=>(S.totals[s.id]||{}).cost),mon=sum(S.sites,s=>(S.totals[s.id]||{}).month);
  return`<div class="row"><div style="flex:1"><div class="tiny">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>${isAdmin()?'Projects':'My projects'}</h1></div>${isAdmin()?`<button class="btn pri" data-a="siteNew">${I('plus')} New project</button>`:''}</div>
- ${isAdmin()?`<div class="g2">${stat('Total cost, all projects',rs(tot),1)}${stat('This month',rs(mon))}</div>`:''}
+ ${nudge}${isAdmin()?`<div class="g2">${stat('Total cost, all projects',rs(tot),1)}${stat('This month',rs(mon))}</div><div class="tiny">Today: ${td.n} site task${td.n===1?'':'s'} added${td.n?' · '+rs(td.cost):''}</div>`:''}
  <div class="tabs">${['Active','Completed','On hold','All'].map(x=>`<button class="${(S.tab.f||'Active')===x?'on':''}" data-a="tabf" data-id="${x}">${x}</button>`).join('')}</div>
  <div class="grid anim">${list.map(siteCard).join('')||`<div class="empty">${isAdmin()?'No projects yet. Tap New project to add the first one.':'No projects are assigned to you yet. Ask an admin to add you to a project.'}</div>`}</div>`};
 
 V.project=pid=>{const s=site(pid);if(!s)return`<div class="empty">Project not found or not assigned to you.</div>`;const c=S.cache[pid];
  if(!c){loadSite(pid).then(()=>{if(route().id===pid)render()}).catch(e=>toast(e.message));return`<div class="row"><a class="ib" href="#home">${I('back')}</a><h1>${esc(s.name)}</h1></div><div class="empty">Loading…</div>`}
  const tab=S.tab['p'+pid]||'Site tasks',tasks=c.tasks,cost=sum(tasks,t=>t.cost);
- const mineOnly=!isAdmin()&&S.tab.mine;const shown=mineOnly?tasks.filter(t=>t.created_by===S.uid):tasks;
+ const mineOnly=!isAdmin()&&S.tab.mine;const fe=isAdmin()?S.tab.fe||'':'',fm=isAdmin()?S.tab.fm||'':'';
+ const shown=tasks.filter(t=>(!mineOnly||t.created_by===S.uid)&&(!fe||t.created_by===fe)&&(!fm||String(t.work_date).slice(0,7)===fm));
+ const months=[...new Set(tasks.map(t=>String(t.work_date).slice(0,7)))].sort().reverse(),people=[...new Set(tasks.map(t=>t.created_by))];
+ const isNew=t=>Date.now()-new Date(t.created_at).getTime()<864e5;
  let body='';
  if(tab==='Site tasks')body=`${!isAdmin()?`<div class="tabs"><button class="${!S.tab.mine?'on':''}" data-a="mine" data-id="">All tasks</button><button class="${S.tab.mine?'on':''}" data-a="mine" data-id="1">Only mine</button></div>`:''}
-  <div class="list anim">${shown.map(t=>`<button class="li" data-a="task" data-id="${t.id}"><div class="ic sd">${I('road')}</div><div class="t"><b>${esc(t.title)}${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}</b><span>${fd(t.work_date)}${t.from_point||t.to_point?` · ${esc(t.from_point)}${t.to_point?' to '+esc(t.to_point):''}`:''} · ${esc(U(t.created_by).n)}</span><span>${t.mats.length} material${t.mats.length===1?'':'s'}${t.photos.length?` · ${t.photos.length} photo${t.photos.length===1?'':'s'}`:''}</span></div><div class="r"><b>${rs(t.cost)}</b></div></button>`).join('')||'<div class="empty">No site tasks yet. Tap Add site task to log the first piece of work.</div>'}</div>`;
+  ${isAdmin()&&tasks.length?`<div class="g2"><label class="fl"><span>Engineer</span><select class="in" data-a2="fe"><option value="">Everyone</option>${people.map(id=>`<option value="${id}" ${fe===id?'selected':''}>${esc(U(id).n)}</option>`).join('')}</select></label><label class="fl"><span>Month</span><select class="in" data-a2="fm"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${fm===m?'selected':''}>${new Date(m+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</option>`).join('')}</select></label></div>${fe||fm?`<div class="tiny">Showing ${shown.length} of ${tasks.length} tasks · ${rs(sum(shown,t=>t.cost))}</div>`:''}`:''}
+  <div class="list anim">${shown.map(t=>`<button class="li" data-a="task" data-id="${t.id}"><div class="ic sd">${I('road')}</div><div class="t"><b>${isNew(t)?'<span class="pill ok" style="margin-right:6px">New</span>':''}${esc(t.title)}${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}</b><span>${fd(t.work_date)}${t.from_point||t.to_point?` · ${esc(t.from_point)}${t.to_point?' to '+esc(t.to_point):''}`:''} · ${esc(U(t.created_by).n)}</span><span>${t.mats.length} material${t.mats.length===1?'':'s'}${t.photos.length?` · ${t.photos.length} photo${t.photos.length===1?'':'s'}`:''}</span></div><div class="r"><b>${rs(t.cost)}</b></div></button>`).join('')||'<div class="empty">No site tasks yet. Tap Add site task to log the first piece of work.</div>'}</div>`;
  if(tab==='Materials'){const agg=Object.values(knownMats(pid)).sort((a,b)=>b.amount-a.amount);
-  body=agg.length?`<p class="tiny" style="margin:0">Every material used on this project, added up across all site tasks. Tap one to see each entry.</p><div class="list anim">${agg.map(m=>`<button class="li" data-a="mat" data-id="${esc(key(m.name))}"><div class="ic">${I('box')}</div><div class="t"><b>${esc(m.name)}</b><span>${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')} · avg ${rs(m.amount/(m.qty||1))} per ${esc(m.unit)}</span><div class="bar"><i style="width:${cost?Math.max(2,m.amount/cost*100):0}%"></i></div></div><div class="r"><b>${rs(m.amount)}</b><span class="tiny">${cost?Math.round(m.amount/cost*100):0}%</span></div></button>`).join('')}</div>`:'<div class="empty">Materials appear here as site tasks are added.</div>'}
+  body=agg.length?`<p class="tiny" style="margin:0">Every material used on this project, added up across all site tasks. Tap one to see each entry.</p><div class="list anim">${agg.map(m=>`<button class="li" data-a="mat" data-id="${esc(key(m.name))}"><div class="ic">${I('box')}</div><div class="t"><b>${esc(m.name)}</b><span>${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}${Object.keys(m.units).length===1?` · avg ${rs(m.amount/(m.qty||1))} per ${esc(m.unit)}`:''}</span><div class="bar"><i style="width:${cost?Math.max(2,m.amount/cost*100):0}%"></i></div></div><div class="r"><b>${rs(m.amount)}</b><span class="tiny">${cost?Math.round(m.amount/cost*100):0}%</span></div></button>`).join('')}</div>`:'<div class="empty">Materials appear here as site tasks are added.</div>'}
  if(tab==='Team'){const eng=engineersOf(pid);const by={};tasks.forEach(t=>{const b=by[t.created_by]||(by[t.created_by]={n:0,cost:0});b.n++;b.cost+=t.cost});
   body=`<div class="list anim">${eng.map(u=>`<div class="li" style="cursor:default"><div class="av">${esc(ini(u.n))}</div><div class="t"><b>${esc(u.n)}</b><span>${esc(u.ph)} · ${(by[u.id]||{}).n||0} tasks</span></div><div class="r"><b>${rs((by[u.id]||{}).cost)}</b></div></div>`).join('')||'<div class="empty">No site engineer on this project yet.</div>'}</div>
   ${Object.keys(by).filter(id=>!eng.some(u=>u.id===id)).map(id=>`<div class="tiny">${esc(U(id).n)}: ${by[id].n} tasks · ${rs(by[id].cost)}</div>`).join('')}
@@ -133,11 +139,11 @@ A.tabf=d=>{S.tab.f=d.id;render()};A.ptab=d=>{S.tab['p'+route().id]=d.id;render()
 A.theme=()=>{const r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('bs-theme',n)}catch(e){}themeIcon()};
 const themeIcon=()=>{const u=$('#thb use');if(u)u.setAttribute('href',document.documentElement.dataset.theme==='dark'?'#i-sun':'#i-moon')};
 A.logout=async()=>{try{await SB.auth.signOut()}catch(e){}location.hash='';location.reload()};
-A.newCode=()=>admin({action:'set_recovery'}).then(r=>showCode(r.recovery)).catch(e=>toast(e.message));
+A.newCode=()=>admin({action:'set_recovery'}).then(r=>{S.noCode=false;render();showCode(r.recovery)}).catch(e=>toast(e.message));
 const showCode=c=>sheet('Your recovery code',`<p>Write this down and keep it away from your phone. It is shown only once.</p><div class="card" style="font-size:24px;font-weight:800;letter-spacing:.08em;text-align:center">${esc(c)}</div><p class="tiny">Forgot your password? Sign-in page → Forgot password → your mobile number, this code and a new password.</p>`,'I have saved it',()=>{});
 
 /* projects */
-const siteForm=s=>`${inp('name','Project name',s.name||'','text','required placeholder="e.g. Makla Orchard"')}${sel('kind','Type of work',KINDS,s.kind||'Land development')}${inp('location','Location',s.location||'','text','placeholder="Area, city"')}${s.id?sel('status','Status',['Active','On hold','Completed'],s.status):''}<label class="fl"><span>Notes (optional)</span><textarea class="in" name="notes">${esc(s.notes||'')}</textarea></label>
+const siteForm=s=>`${inp('name','Project name',s.name||'','text','required autocomplete="off"')}${sel('kind','Type of work',KINDS,s.kind||'Land development')}${inp('location','Location',s.location||'','text','autocomplete="off"')}${s.id?sel('status','Status',['Active','On hold','Completed'],s.status):''}<label class="fl"><span>Notes (optional)</span><textarea class="in" name="notes">${esc(s.notes||'')}</textarea></label>
  <div><div class="lab">Site engineers on this project</div>${S.users.filter(u=>u.role==='Site Engineer'&&u.active).map(u=>`<label class="row" style="font-size:15px;padding:4px 0"><input type="checkbox" name="e_${u.id}" ${s.id&&u.pr.includes(s.id)?'checked':''} style="width:22px;height:22px;accent-color:var(--brick)"> ${esc(u.n)}</label>`).join('')||'<span class="tiny">No site engineers yet. Add them in Team.</span>'}</div>`;
 async function setEngineers(pid,f){for(const u of S.users.filter(x=>x.role==='Site Engineer')){const want=!!f['e_'+u.id],has=u.pr.includes(pid);if(want===has)continue;const pr=want?[...u.pr,pid]:u.pr.filter(x=>x!==pid);ok(await SB.from('bsb_users').update({projects:pr}).eq('id',u.id));u.pr=pr}}
 A.siteNew=()=>sheet('New project',siteForm({}),'Create project',async f=>{if(!f.name.trim()){toast('Enter the project name');return false}
@@ -149,10 +155,9 @@ A.assign=d=>{const s=site(d.id);sheet('Engineers on '+s.name,`<div>${S.users.fil
 
 /* site task form: work done, materials with suggestions, optional photos */
 const DK=pid=>'bsb3-draft:'+S.uid+':'+pid;
-const WORKS=['Road development','Earth filling','Excavation','Base / sub-base','Carpeting (asphalt)','Kerb stone','Pipeline laying','Sewer line','Culvert / drain','Levelling','Boundary wall'];
 function matRow(m){return`<div class="mcard"><div class="mhead"><span class="mnum">Material </span><button type="button" class="ib del" data-a="delMat" aria-label="Remove this material">${I('trash')}</button></div>
- <label class="fl"><span>Material name</span><input class="in" data-k="name" list="matlist" value="${esc(m.name||'')}" placeholder="e.g. Crush 3/4, Cement, Bitumen" autocomplete="off"></label><div class="hint" data-hint></div>
- <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}" placeholder="40"></label><label class="fl"><span>Unit</span><input class="in" data-k="unit" list="unitlist" value="${esc(m.unit||'')}" placeholder="ton"></label><label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}" placeholder="3200"></label></div>
+ <label class="fl"><span>Material name</span><input class="in" data-k="name" list="matlist" value="${esc(m.name||'')}" placeholder="Type material name" autocomplete="off"></label><div class="hint" data-hint></div>
+ <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label><label class="fl"><span>Unit</span><input class="in" data-k="unit" list="unitlist" value="${esc(m.unit||'')}"></label><label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label></div>
  <div class="mamt" data-amt></div></div>`}
 A.taskNew=d=>taskForm(d.id,null);
 const stepHead=(n,t,s)=>`<div class="stp"><span class="sn">${n}</span><div><b>${t}</b><span>${s}</span></div></div>`;
@@ -160,11 +165,10 @@ function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=nul
  const src=t||dr||{};const mats=(t?t.mats:src.mats)||[{}];const photos=(t?t.photos.map(p=>p.path):src.photos)||[];
  const more=!!(src.from_point||src.to_point||src.notes||(src.work_date&&src.work_date!==T));
  sheet((t?'Edit site task':'New site task'),`<div class="tiny" style="margin-top:-6px">${esc(s.name)}${dr?' · <span style="color:var(--ok);font-weight:600">your unsent draft is back</span>':''}</div>
- <section class="blk b1">${stepHead(1,'What work did you do?','Tap one, or type your own')}
-  <div class="chips">${WORKS.map(w=>`<button type="button" class="chip" data-a="pickWork" data-id="${esc(w)}">${esc(w)}</button>`).join('')}</div>
-  <input class="in big" name="title" value="${esc(src.title||'')}" placeholder="Work done, e.g. Road development" required>
-  <div class="q2"><label class="fl"><span>How much work? (optional)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}" placeholder="120"></label><label class="fl"><span>Unit</span><input class="in" name="unit" list="unitlist" value="${esc(src.unit||'')}" placeholder="m"></label></div>
-  <details ${more?'open':''}><summary>More details: stretch, date, notes</summary><div class="form" style="margin-top:10px"><div class="g2">${inp('from_point','From',src.from_point||'','text','placeholder="0+000 or Plot 12"')}${inp('to_point','To',src.to_point||'','text','placeholder="0+120 or Plot 20"')}</div>${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
+ <section class="blk b1">${stepHead(1,'What work did you do?','Write it in your own words')}
+  <input class="in big" name="title" value="${esc(src.title||'')}" placeholder="Type the work done" autocomplete="off" autocapitalize="sentences" required>
+  <div class="q2"><label class="fl"><span>How much work? (optional)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label><label class="fl"><span>Unit</span><input class="in" name="unit" list="unitlist" value="${esc(src.unit||'')}"></label></div>
+  <details ${more?'open':''}><summary>More details: stretch, date, notes</summary><div class="form" style="margin-top:10px"><div class="g2">${inp('from_point','From',src.from_point||'','text','')}${inp('to_point','To',src.to_point||'','text','')}</div>${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
  </section>
  <section class="blk b2">${stepHead(2,'Which materials did you use?','Name, how much, unit and price. Add as many as you need.')}
   <div id="mats">${mats.map(matRow).join('')}</div>
@@ -178,7 +182,7 @@ function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=nul
   const rows=readMats();if(!f.title.trim()){toast('Step 1: write or tap what work was done');$('#sf [name=title]').focus();return false}
   if(rows.some(r=>r.name&&!(r.qty>0))){toast('Step 2: enter how much of each material');return false}
   const good=rows.filter(r=>r.name);
-  const task={site_id:pid,title:f.title.trim(),qty:f.qty===''?null:+f.qty,unit:(f.unit||'').trim(),from_point:(f.from_point||'').trim(),to_point:(f.to_point||'').trim(),work_date:f.work_date||T,notes:(f.notes||'').trim()};
+  const task={site_id:pid,title:f.title.trim(),qty:String(f.qty).trim()===''?null:nv(f.qty),unit:(f.unit||'').trim(),from_point:(f.from_point||'').trim(),to_point:(f.to_point||'').trim(),work_date:f.work_date||T,notes:(f.notes||'').trim()};
   let id=t&&t.id;
   if(t){ok(await SB.from('bsb_site_tasks').update(task).eq('id',id));ok(await SB.from('bsb_task_materials').delete().eq('task_id',id))}
   else id=ok(await SB.from('bsb_site_tasks').insert(task).select('id').single()).id;
@@ -190,18 +194,18 @@ function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=nul
   }catch(e){if(!t)await SB.from('bsb_site_tasks').delete().eq('id',id);throw e}
   if(!t)try{localStorage.removeItem(DK(pid))}catch(e){}
   await Promise.all([loadSite(pid),loadBase()]);render();toast(t?'Site task updated':'Saved · '+rs(sum(good,r=>r.qty*r.rate)))});
- const readMats=()=>$$('#mats .mcard').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:+g('qty')||0,unit:g('unit'),rate:+g('rate')||0}});
+ const nv=v=>+String(v).replace(/[,\s]/g,'')||0;
+ const readMats=()=>$$('#mats .mcard').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:nv(g('qty')),unit:g('unit'),rate:nv(g('rate'))}});
  const canon=n=>{const k=known[key(n)];return k?k.name:n.replace(/\s+/g,' ')};
- const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=+r.querySelector('[data-k=qty]').value||0,rt=+r.querySelector('[data-k=rate]').value||0;tot+=q*rt;const a=r.querySelector('[data-amt]');a.textContent=q&&rt?num(q)+' × '+num(rt)+' = '+rs(q*rt):'';a.hidden=!(q&&rt);
+ const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=nv(r.querySelector('[data-k=qty]').value),rt=nv(r.querySelector('[data-k=rate]').value);tot+=q*rt;const a=r.querySelector('[data-amt]');a.textContent=q&&rt?num(q)+' × '+num(rt)+' = '+rs(q*rt):'';a.hidden=!(q&&rt);
    const nm=r.querySelector('[data-k=name]').value,k=known[key(nm)],h=r.querySelector('[data-hint]');
    h.textContent=k?`✓ Used before here: ${Object.entries(k.units).map(([u,x])=>num(x)+' '+u).join(' + ')} so far · last price ${rs(k.rate)} per ${k.unit}`:'';h.hidden=!k});
-  $('#ttot').textContent=rs(tot);$$('#sf .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===$('#sf [name=title]').value))};
+  $('#ttot').textContent=rs(tot)};
  const showPh=()=>{$('#phs').innerHTML=photos.map(p=>pic(p,'Photo',1)).join('');hydrate($('#phs'))};
  const keep=()=>{if(t)return;try{const f=Object.fromEntries(new FormData($('#sf')));localStorage.setItem(DK(pid),JSON.stringify(Object.assign({},f,{mats:readMats(),photos})))}catch(e){}};
  $('#sf').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==='name'){const k=known[key(el.value)];if(k){const r=el.closest('.mcard'),u=r.querySelector('[data-k=unit]'),rt=r.querySelector('[data-k=rate]');if(!u.value)u.value=k.unit;if(!rt.value)rt.value=k.rate}}calc();keep()});
  const addPh=async e=>{for(const fl of [...e.target.files]){SHEET.busy++;$('#pup').textContent='Uploading…';try{photos.push(await upload(fl,'site/'+pid));showPh();keep()}catch(err){toast('Photo upload failed: '+err.message)}SHEET.busy--}$('#pup').textContent=SHEET&&SHEET.busy?'Uploading…':'';e.target.value=''};
  $('#pin').onchange=addPh;$('#pin2').onchange=addPh;
- A.pickWork=d=>{const i=$('#sf [name=title]');i.value=d.id;calc();keep()};
  A.addMat=()=>{$('#mats').insertAdjacentHTML('beforeend',matRow({}));$$('#mats [data-k=name]').pop().focus()};
  A.delMat=(d,el)=>{if($$('#mats .mcard').length>1)el.closest('.mcard').remove();else el.closest('.mcard').querySelectorAll('input').forEach(i=>i.value='');calc();keep()};
  A.rmPhoto=d=>{const i=photos.indexOf(d.id);if(i>-1)photos.splice(i,1);showPh();keep()};
@@ -260,10 +264,11 @@ function render(){if(!$('#app').classList.contains('on'))return;const r=route();
 addEventListener('hashchange',()=>{close();render()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,el)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)close()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.a2;if(k){S.tab[k]=e.target.value;render()}});
 
 /* live updates: when someone adds or edits work, refresh what is on screen */
 let liveCh=null,lt=null;
-function live(){if(liveCh)return;liveCh=SB.channel('bsb3');['bsb_site_tasks','bsb_task_materials','bsb_task_photos','bsb_sites'].forEach(t=>liveCh.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(lt);lt=setTimeout(async()=>{const r=route();try{await loadBase();if(r.v==='project')await loadSite(r.id)}catch(e){}if(!SHEET)render()},700)}));liveCh.subscribe()}
+function live(){if(liveCh)return;liveCh=SB.channel('bsb3');['bsb_site_tasks','bsb_task_materials','bsb_task_photos','bsb_sites'].forEach(t=>liveCh.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(lt);lt=setTimeout(async()=>{const r=route();try{await loadBase();if(r.v==='project')await loadSite(r.id)}catch(e){}if(!SHEET)render();else S.dirty=true},700)}));liveCh.subscribe()}
 
 /* ---------- start ---------- */
 themeIcon();
@@ -272,10 +277,13 @@ async function boot(){const {data}=await SB.auth.getSession();const ses=data&&da
  S.uid=ses.user.id;$('#lmsg').textContent='Loading…';
  try{await loadBase()}catch(e){return showLogin('Could not load: '+e.message)}
  const u=me();if(!u.id||!u.active){await SB.auth.signOut();return showLogin('This login does not have access.')}
+ if(u.role==='Admin')admin({action:'me'}).then(r=>{S.noCode=!(r&&r.has_recovery);if(!SHEET)render()}).catch(()=>{});
  $('#login').style.display='none';$('#app').classList.add('on');live();if(!location.hash)location.hash='home';else render();
  if(S.code){const c=S.code;S.code=null;setTimeout(()=>showCode(c),400)}}
 $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.textContent='Signing in…';
- const {error}=await SB.auth.signInWithPassword({email:$('#lphone').value.replace(/\D/g,'')+'@bsb.nexivo.app',password:$('#lpass').value});
+ const d=$('#lphone').value.replace(/\D/g,''),bare=d.replace(/^92(?=\d{10}$)/,'').replace(/^0/,'');
+ const tries=[...new Set([d,'0'+bare,bare,'92'+bare])].filter(x=>x.length>=9);let error={message:'x'};
+ for(const x of tries){({error}=await SB.auth.signInWithPassword({email:x+'@bsb.nexivo.app',password:$('#lpass').value}));if(!error)break}
  b.disabled=false;b.textContent='Sign in';if(error){$('#lmsg').textContent='Wrong mobile number or password.';return}boot()};
 $('#sf0').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button');b.disabled=true;
  try{const r=await admin({action:'bootstrap',name:f.n,phone:f.ph,password:f.pw});S.code=r.recovery;$('#lphone').value=f.ph;$('#lpass').value=f.pw;$('#setupbox').hidden=true;$('#lf').requestSubmit()}catch(err){$('#lmsg').textContent=err.message;b.disabled=false}};

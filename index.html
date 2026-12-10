@@ -26,6 +26,7 @@
   <form id="lf" class="form">
     <label class="fl"><span>Mobile number</span><input class="in" id="lphone" type="tel" inputmode="tel" autocomplete="username" placeholder="03xx-xxxxxxx" required></label>
     <label class="fl"><span>Password</span><input class="in" id="lpass" type="password" autocomplete="current-password" required></label>
+    <label class="row tiny" style="margin-top:-4px"><input type="checkbox" onclick="document.getElementById('lpass').type=this.checked?'text':'password'" style="width:20px;height:20px;accent-color:var(--brick)"> Show password</label>
     <button class="btn pri big" type="submit" id="lbtn">Sign in</button>
   </form>
   <p class="tiny"><a href="#" id="forgot" style="color:var(--brick);font-weight:600">Forgot password?</a></p>
