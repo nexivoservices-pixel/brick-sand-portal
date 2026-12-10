@@ -149,24 +149,36 @@ A.assign=d=>{const s=site(d.id);sheet('Engineers on '+s.name,`<div>${S.users.fil
 
 /* site task form: work done, materials with suggestions, optional photos */
 const DK=pid=>'bsb3-draft:'+S.uid+':'+pid;
-function matRow(m){return`<div class="mrow"><div><input class="in" data-k="name" list="matlist" value="${esc(m.name||'')}" placeholder="Material, e.g. Crush 3/4" autocomplete="off"><div class="hint" data-hint></div></div><div class="q"><label class="fl"><span>Quantity</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label><label class="fl"><span>Unit</span><input class="in" data-k="unit" list="unitlist" value="${esc(m.unit||'')}" placeholder="ton"></label><label class="fl"><span>Rate per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label><button type="button" class="ib del" data-a="delMat" aria-label="Remove material">${I('trash')}</button></div><div class="row tiny"><span class="sp"></span><span data-amt></span></div></div>`}
+const WORKS=['Road development','Earth filling','Excavation','Base / sub-base','Carpeting (asphalt)','Kerb stone','Pipeline laying','Sewer line','Culvert / drain','Levelling','Boundary wall'];
+function matRow(m){return`<div class="mcard"><div class="mhead"><span class="mnum">Material </span><button type="button" class="ib del" data-a="delMat" aria-label="Remove this material">${I('trash')}</button></div>
+ <label class="fl"><span>Material name</span><input class="in" data-k="name" list="matlist" value="${esc(m.name||'')}" placeholder="e.g. Crush 3/4, Cement, Bitumen" autocomplete="off"></label><div class="hint" data-hint></div>
+ <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}" placeholder="40"></label><label class="fl"><span>Unit</span><input class="in" data-k="unit" list="unitlist" value="${esc(m.unit||'')}" placeholder="ton"></label><label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}" placeholder="3200"></label></div>
+ <div class="mamt" data-amt></div></div>`}
 A.taskNew=d=>taskForm(d.id,null);
+const stepHead=(n,t,s)=>`<div class="stp"><span class="sn">${n}</span><div><b>${t}</b><span>${s}</span></div></div>`;
 function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=null;if(!t){try{dr=JSON.parse(localStorage.getItem(DK(pid))||'null')}catch(e){}}
  const src=t||dr||{};const mats=(t?t.mats:src.mats)||[{}];const photos=(t?t.photos.map(p=>p.path):src.photos)||[];
- sheet((t?'Edit site task · ':'New site task · ')+s.name,`${dr?'<p class="tiny" style="margin:0;color:var(--ok)">Your unsent draft was restored.</p>':''}
- ${inp('title','Work done','' +(src.title||''),'text','required placeholder="e.g. Road development, base course"')}
- <div class="g2">${inp('qty','Quantity of work',src.qty??'','number','placeholder="120"')}${inp('unit','Unit',src.unit||'','text','list="unitlist" placeholder="m"')}</div>
- <div class="g2">${inp('from_point','From (optional)',src.from_point||'','text','placeholder="e.g. 0+000"')}${inp('to_point','To (optional)',src.to_point||'','text','placeholder="e.g. 0+120"')}</div>
- ${inp('work_date','Date',src.work_date||T,'date')}
- <div><div class="lab">Materials used</div><div id="mats" style="display:grid;gap:10px">${mats.map(matRow).join('')}</div><button type="button" class="btn" style="margin-top:10px;width:100%" data-a="addMat">${I('plus')} Add another material</button></div>
- <div class="total"><span>Total cost of this task</span><span id="ttot">Rs 0</span></div>
- <div><div class="lab">Photos (optional): receipts or site progress</div><div class="ph" id="phs"></div><div class="row wrap" style="margin-top:8px"><label class="btn">${I('camera')} Take photo<input type="file" accept="image/*" capture="environment" hidden id="pin"></label><label class="btn">${I('photo')} From gallery<input type="file" accept="image/*" multiple hidden id="pin2"></label><span class="tiny" id="pup"></span></div></div>
- <label class="fl"><span>Notes (optional)</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label>
+ const more=!!(src.from_point||src.to_point||src.notes||(src.work_date&&src.work_date!==T));
+ sheet((t?'Edit site task':'New site task'),`<div class="tiny" style="margin-top:-6px">${esc(s.name)}${dr?' · <span style="color:var(--ok);font-weight:600">your unsent draft is back</span>':''}</div>
+ <section class="blk b1">${stepHead(1,'What work did you do?','Tap one, or type your own')}
+  <div class="chips">${WORKS.map(w=>`<button type="button" class="chip" data-a="pickWork" data-id="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+  <input class="in big" name="title" value="${esc(src.title||'')}" placeholder="Work done, e.g. Road development" required>
+  <div class="q2"><label class="fl"><span>How much work? (optional)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}" placeholder="120"></label><label class="fl"><span>Unit</span><input class="in" name="unit" list="unitlist" value="${esc(src.unit||'')}" placeholder="m"></label></div>
+  <details ${more?'open':''}><summary>More details: stretch, date, notes</summary><div class="form" style="margin-top:10px"><div class="g2">${inp('from_point','From',src.from_point||'','text','placeholder="0+000 or Plot 12"')}${inp('to_point','To',src.to_point||'','text','placeholder="0+120 or Plot 20"')}</div>${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
+ </section>
+ <section class="blk b2">${stepHead(2,'Which materials did you use?','Name, how much, unit and price. Add as many as you need.')}
+  <div id="mats">${mats.map(matRow).join('')}</div>
+  <button type="button" class="btn addm" data-a="addMat">${I('plus')} Add another material</button>
+ </section>
+ <section class="blk b3">${stepHead(3,'Photos (optional)','Receipt or site progress. You can skip this.')}
+  <div class="ph" id="phs"></div><div class="row wrap"><label class="btn">${I('camera')} Take photo<input type="file" accept="image/*" capture="environment" hidden id="pin"></label><label class="btn">${I('photo')} From gallery<input type="file" accept="image/*" multiple hidden id="pin2"></label><span class="tiny" id="pup"></span></div>
+ </section>
+ <div class="total"><span>Total cost of this work</span><span id="ttot">Rs 0</span></div>
  <datalist id="matlist">${Object.values(known).map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist><datalist id="unitlist">${UNITS.map(u=>`<option value="${u}">`).join('')}</datalist>`,t?'Save changes':'Submit',async f=>{
-  const rows=readMats();if(!f.title.trim()){toast('Write what work was done');return false}
-  if(rows.some(r=>r.name&&!(r.qty>0))){toast('Enter the quantity for every material');return false}
+  const rows=readMats();if(!f.title.trim()){toast('Step 1: write or tap what work was done');$('#sf [name=title]').focus();return false}
+  if(rows.some(r=>r.name&&!(r.qty>0))){toast('Step 2: enter how much of each material');return false}
   const good=rows.filter(r=>r.name);
-  const task={site_id:pid,title:f.title.trim(),qty:f.qty===''?null:+f.qty,unit:f.unit.trim(),from_point:f.from_point.trim(),to_point:f.to_point.trim(),work_date:f.work_date||T,notes:f.notes.trim()};
+  const task={site_id:pid,title:f.title.trim(),qty:f.qty===''?null:+f.qty,unit:(f.unit||'').trim(),from_point:(f.from_point||'').trim(),to_point:(f.to_point||'').trim(),work_date:f.work_date||T,notes:(f.notes||'').trim()};
   let id=t&&t.id;
   if(t){ok(await SB.from('bsb_site_tasks').update(task).eq('id',id));ok(await SB.from('bsb_task_materials').delete().eq('task_id',id))}
   else id=ok(await SB.from('bsb_site_tasks').insert(task).select('id').single()).id;
@@ -177,29 +189,30 @@ function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=nul
    if(rm.length){ok(await SB.from('bsb_task_photos').delete().eq('task_id',id).in('path',rm));SB.storage.from('bsb-files').remove(rm)}
   }catch(e){if(!t)await SB.from('bsb_site_tasks').delete().eq('id',id);throw e}
   if(!t)try{localStorage.removeItem(DK(pid))}catch(e){}
-  await Promise.all([loadSite(pid),loadBase()]);render();toast(t?'Site task updated':'Site task added · '+rs(sum(good,r=>r.qty*r.rate)))});
- // behaviour
- const readMats=()=>$$('#mats .mrow').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:+g('qty')||0,unit:g('unit'),rate:+g('rate')||0}});
+  await Promise.all([loadSite(pid),loadBase()]);render();toast(t?'Site task updated':'Saved · '+rs(sum(good,r=>r.qty*r.rate)))});
+ const readMats=()=>$$('#mats .mcard').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:+g('qty')||0,unit:g('unit'),rate:+g('rate')||0}});
  const canon=n=>{const k=known[key(n)];return k?k.name:n.replace(/\s+/g,' ')};
- const calc=()=>{let tot=0;$$('#mats .mrow').forEach(r=>{const q=+r.querySelector('[data-k=qty]').value||0,rt=+r.querySelector('[data-k=rate]').value||0;tot+=q*rt;r.querySelector('[data-amt]').textContent=q&&rt?'= '+rs(q*rt):'';
+ const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=+r.querySelector('[data-k=qty]').value||0,rt=+r.querySelector('[data-k=rate]').value||0;tot+=q*rt;const a=r.querySelector('[data-amt]');a.textContent=q&&rt?num(q)+' × '+num(rt)+' = '+rs(q*rt):'';a.hidden=!(q&&rt);
    const nm=r.querySelector('[data-k=name]').value,k=known[key(nm)],h=r.querySelector('[data-hint]');
-   h.textContent=k?`Already used here: ${Object.entries(k.units).map(([u,x])=>num(x)+' '+u).join(' + ')} so far · last rate ${rs(k.rate)} per ${k.unit}`:''});$('#ttot').textContent=rs(tot)};
+   h.textContent=k?`✓ Used before here: ${Object.entries(k.units).map(([u,x])=>num(x)+' '+u).join(' + ')} so far · last price ${rs(k.rate)} per ${k.unit}`:'';h.hidden=!k});
+  $('#ttot').textContent=rs(tot);$$('#sf .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===$('#sf [name=title]').value))};
  const showPh=()=>{$('#phs').innerHTML=photos.map(p=>pic(p,'Photo',1)).join('');hydrate($('#phs'))};
  const keep=()=>{if(t)return;try{const f=Object.fromEntries(new FormData($('#sf')));localStorage.setItem(DK(pid),JSON.stringify(Object.assign({},f,{mats:readMats(),photos})))}catch(e){}};
- $('#sf').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==='name'){const k=known[key(el.value)];if(k){const r=el.closest('.mrow'),u=r.querySelector('[data-k=unit]'),rt=r.querySelector('[data-k=rate]');if(!u.value)u.value=k.unit;if(!rt.value)rt.value=k.rate}}calc();keep()});
+ $('#sf').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==='name'){const k=known[key(el.value)];if(k){const r=el.closest('.mcard'),u=r.querySelector('[data-k=unit]'),rt=r.querySelector('[data-k=rate]');if(!u.value)u.value=k.unit;if(!rt.value)rt.value=k.rate}}calc();keep()});
  const addPh=async e=>{for(const fl of [...e.target.files]){SHEET.busy++;$('#pup').textContent='Uploading…';try{photos.push(await upload(fl,'site/'+pid));showPh();keep()}catch(err){toast('Photo upload failed: '+err.message)}SHEET.busy--}$('#pup').textContent=SHEET&&SHEET.busy?'Uploading…':'';e.target.value=''};
  $('#pin').onchange=addPh;$('#pin2').onchange=addPh;
+ A.pickWork=d=>{const i=$('#sf [name=title]');i.value=d.id;calc();keep()};
  A.addMat=()=>{$('#mats').insertAdjacentHTML('beforeend',matRow({}));$$('#mats [data-k=name]').pop().focus()};
- A.delMat=(d,el)=>{if($$('#mats .mrow').length>1)el.closest('.mrow').remove();else el.closest('.mrow').querySelectorAll('input').forEach(i=>i.value='');calc();keep()};
+ A.delMat=(d,el)=>{if($$('#mats .mcard').length>1)el.closest('.mcard').remove();else el.closest('.mcard').querySelectorAll('input').forEach(i=>i.value='');calc();keep()};
  A.rmPhoto=d=>{const i=photos.indexOf(d.id);if(i>-1)photos.splice(i,1);showPh();keep()};
  calc();showPh();
 }
 A.task=d=>{const pid=route().id,c=S.cache[pid],t=c&&c.tasks.find(x=>x.id===d.id);if(!t)return;const mine=t.created_by===S.uid,can=isAdmin()||mine;
- sheet(t.title,`<div class="tiny">${fd(t.work_date)} · by ${esc(U(t.created_by).n)}${t.updated_at&&t.updated_at.slice(0,16)!==t.created_at.slice(0,16)?' · edited':''}</div>
- <div class="g2">${t.qty?stat('Work done',num(t.qty)+' '+esc(t.unit)):''}${t.from_point||t.to_point?stat('Stretch',esc(t.from_point||'?')+' → '+esc(t.to_point||'?')):''}</div>
- ${t.mats.length?`<div class="card scroll" style="padding:6px 10px"><table><thead><tr><th>Material</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${t.mats.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${num(m.qty)} ${esc(m.unit)}</td><td class="n">${num(m.rate)}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${rs(t.cost)}</td></tr></tfoot></table></div>`:'<div class="empty">No materials on this task.</div>'}
- ${t.photos.length?`<div><div class="lab">Photos</div><div class="ph">${t.photos.map(p=>pic(p.path)).join('')}</div></div>`:''}
- ${t.notes?`<div><div class="lab">Notes</div>${esc(t.notes)}</div>`:''}`,null,null,
+ sheet(t.title,`<div class="tiny" style="margin-top:-6px">${fd(t.work_date)} · by ${esc(U(t.created_by).n)}${t.updated_at&&t.updated_at.slice(0,16)!==t.created_at.slice(0,16)?' · edited':''}</div>
+ <section class="blk b1">${stepHead(1,'Work done',esc(t.title))}${t.qty||t.from_point||t.to_point?`<div class="g2">${t.qty?`<div class="kv"><small>Quantity</small><b>${num(t.qty)} ${esc(t.unit)}</b></div>`:''}${t.from_point||t.to_point?`<div class="kv"><small>Stretch</small><b>${esc(t.from_point||'?')} → ${esc(t.to_point||'?')}</b></div>`:''}</div>`:''}${t.notes?`<p style="margin:0">${esc(t.notes)}</p>`:''}</section>
+ <section class="blk b2">${stepHead(2,'Materials used',t.mats.length+' item'+(t.mats.length===1?'':'s'))}${t.mats.length?t.mats.map(m=>`<div class="mline"><div><b>${esc(m.name)}</b><span>${num(m.qty)} ${esc(m.unit)} × ${rs(m.rate)}</span></div><b>${rs(m.amount)}</b></div>`).join(''):'<p class="tiny" style="margin:0">No materials on this task.</p>'}</section>
+ ${t.photos.length?`<section class="blk b3">${stepHead(3,'Photos',t.photos.length+' photo'+(t.photos.length===1?'':'s'))}<div class="ph">${t.photos.map(p=>pic(p.path)).join('')}</div></section>`:''}
+ <div class="total"><span>Total cost of this work</span><span>${rs(t.cost)}</span></div>`,null,null,
  can?`<button type="button" class="btn bad big" data-a="taskDel" data-id="${t.id}">${I('trash')} Delete</button><button type="button" class="btn pri big" data-a="taskEdit" data-id="${t.id}">${I('edit')} Edit</button>`:'')};
 A.taskEdit=d=>{const pid=route().id,t=S.cache[pid].tasks.find(x=>x.id===d.id);close();setTimeout(()=>taskForm(pid,t),60)};
 A.taskDel=d=>{const pid=route().id,t=S.cache[pid].tasks.find(x=>x.id===d.id);
