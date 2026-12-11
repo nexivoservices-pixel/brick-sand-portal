@@ -12,11 +12,22 @@ const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
 const ini=n=>String(n||'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const key=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const toast=m=>{const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3400)};
-const P={moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',sun:'M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M5.6 18.4l1-1M17.4 6.6l1-1M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9',home:'M4 21V5l8-3 8 3v16M2 21h20M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2',team:'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8',user:'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',chev:'M9 6l6 6-6 6',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',photo:'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3',road:'M8 3L4 21M16 3l4 18M12 4v3M12 10v4M12 17v3',box:'M3 8l9-5 9 5-9 5zM3 8v8l9 5 9-5V8M12 13v8',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',doc:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',chat:'M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',copy:'M8 8h12v12H8zM4 16V4h12'};
+const P={pin:'M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',sun:'M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M5.6 18.4l1-1M17.4 6.6l1-1M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9',home:'M4 21V5l8-3 8 3v16M2 21h20M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2',team:'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8',user:'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',chev:'M9 6l6 6-6 6',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',photo:'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3',road:'M8 3L4 21M16 3l4 18M12 4v3M12 10v4M12 17v3',box:'M3 8l9-5 9 5-9 5zM3 8v8l9 5 9-5V8M12 13v8',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',doc:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',chat:'M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',copy:'M8 8h12v12H8zM4 16V4h12'};
 $('#icons').innerHTML=Object.entries(P).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('');
 const I=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
 const KINDS=['Land development','Road','Pipeline','Sewerage / drainage','Electrification','Other'];
-const UNITS=['bag','kg','ton','cft','cum','sft','sq m','rft','m','km','nos','pcs','ltr','trolley','truck','day','hour','job'];
+const UNITS=[['cum','cubic meter'],['cft','cubic feet'],['rft','running feet'],['m','meter'],['km','kilometer'],['sft','square feet'],['sq m','square meter'],['ton','ton'],['kg','kilogram'],['bag','bag'],['nos','number of pieces'],['ltr','litre'],['trip','trip / trolley / tanker'],['hour','hour'],['day','day'],['job','lump sum']].map(([v,s])=>({v,s}));
+const WORKS=['Survey and layout','Clearing and grubbing','Excavation','Earth filling','Compaction','Sub-grade preparation','Sub-base laying','Base course laying','Prime coat','Tack coat','Asphalt base course','Asphalt wearing course','Lean concrete','Slab pouring','Steel fixing','Shuttering','Kerb stone laying','Footpath / tuff tiles','Sewerage line laying','Manhole construction','Storm water drain','Culvert','Water supply line','Electric line / street lights','Boundary wall','Brick masonry','Plaster','Backfilling','Curing','Road marking','Demolition','Cleaning'].map(v=>({v}));
+const MATS=[['Concrete',[['Concrete 1500 psi (lean)','cum'],['Concrete 2000 psi','cum'],['Concrete 2500 psi','cum'],['Concrete 3000 psi','cum'],['Concrete 3500 psi','cum'],['Concrete 4000 psi','cum'],['Cement (OPC)','bag'],['Cement (SRC)','bag'],['Admixture','ltr'],['Curing compound','ltr']]],
+ ['Steel',[['Steel bar #3 (10 mm)','ton'],['Steel bar #4 (12 mm)','ton'],['Steel bar #5 (16 mm)','ton'],['Steel bar #6 (19 mm)','ton'],['Steel bar #8 (25 mm)','ton'],['Binding wire','kg'],['Steel mesh','sft']]],
+ ['Sand, crush, earth',[['Sand (Lawrencepur)','cft'],['Sand (Chenab)','cft'],['Sand (local)','cft'],['Crush 3/8"','cft'],['Crush 1/2"','cft'],['Crush 3/4"','cft'],['Crush 1.5"','cft'],['Sub-base','cum'],['Base course aggregate','cum'],['Earth fill','cum'],['Stone / boulders','cft']]],
+ ['Asphalt',[['Bitumen 60/70','ton'],['Bitumen 80/100','ton'],['Asphalt wearing course','ton'],['Asphalt base course','ton'],['Prime coat (MC-30)','ltr'],['Tack coat (RS-1)','ltr']]],
+ ['Blocks, kerbs, tiles',[['Kerb stone','rft'],['Bricks (first class)','nos'],['Concrete blocks','nos'],['Tuff tiles','sft'],['Pavers','sft'],['Channel / edging','rft']]],
+ ['Pipes and fittings',[['RCC pipe 12"','rft'],['RCC pipe 18"','rft'],['RCC pipe 24"','rft'],['RCC pipe 36"','rft'],['RCC pipe 48"','rft'],['uPVC pipe 4"','rft'],['uPVC pipe 6"','rft'],['HDPE pipe 2"','rft'],['HDPE pipe 4"','rft'],['Manhole cover (cast iron)','nos'],['Manhole cover (RCC)','nos'],['Gully grating','nos']]],
+ ['Shuttering',[['Shuttering (steel)','sft'],['Shuttering (wood)','sft'],['Polythene sheet','sft']]],
+ ['Electrical',[['Electric cable','rft'],['Street light pole','nos'],['Light fitting','nos']]],
+ ['Machinery and fuel',[['Excavator','hour'],['Loader','hour'],['Roller','hour'],['Grader','hour'],['Concrete pump','hour'],['Transit mixer','trip'],['Dumper / tractor trolley','trip'],['Water tanker','trip'],['Diesel','ltr']]],
+ ['Labour',[['Labour','day'],['Mason','day'],['Steel fixer','day'],['Carpenter','day']]]].flatMap(([g,xs])=>xs.map(([v,u])=>({v,s:u,g,u})));
 
 /* ---------- server ---------- */
 const SB=supabase.createClient('https://dlqvtsxrgiwxjcwziewf.supabase.co','sb_publishable_wuP5piWhe6loVuOgH62mXw_n-hGfN6u');
@@ -49,15 +60,18 @@ async function loadBase(){
  ts.forEach(x=>{const t=S.totals[x.site_id];if(!t)return;t.tasks++;if(x.work_date>t.last)t.last=x.work_date;if(x.created_by===S.uid)t.mine++});
 }
 async function loadSite(pid){
- const [tasks,mats,photos]=await Promise.all([
+ const [tasks,mats,photos,locs]=await Promise.all([
   all(()=>SB.from('bsb_site_tasks').select('*').eq('site_id',pid).order('work_date',{ascending:false}).order('created_at',{ascending:false})),
   all(()=>SB.from('bsb_task_materials').select('*').eq('site_id',pid).order('created_at')),
-  all(()=>SB.from('bsb_task_photos').select('*').eq('site_id',pid).order('created_at'))]);
+  all(()=>SB.from('bsb_task_photos').select('*').eq('site_id',pid).order('created_at')),
+  all(()=>SB.from('bsb_locations').select('*').eq('project_id',pid).order('created_at'))]);
  const byT={};tasks.forEach(t=>{t.mats=[];t.photos=[];byT[t.id]=t});
  mats.forEach(m=>{if(byT[m.task_id])byT[m.task_id].mats.push(m)});photos.forEach(p=>{if(byT[p.task_id])byT[p.task_id].photos.push(p)});
  tasks.forEach(t=>t.cost=sum(t.mats,m=>m.amount));
- S.cache[pid]={tasks,mats,at:Date.now()};return S.cache[pid];
+ locs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
+ S.cache[pid]={tasks,mats,locs,at:Date.now()};return S.cache[pid];
 }
+const LN=(pid,id)=>{const l=((S.cache[pid]||{}).locs||[]).find(x=>x.id===id);return l?l.name:''};
 /* materials already used: name -> {name, unit, rate, qty} so engineers reuse the same name */
 function knownMats(pid){const map={},src=(S.cache[pid]||{mats:[]}).mats;src.forEach(m=>{const k=key(m.name);const e=map[k]||(map[k]={name:m.name,units:{},qty:0,amount:0,rate:0,unit:m.unit});e.units[m.unit]=(e.units[m.unit]||0)+(+m.qty||0);e.qty+=+m.qty||0;e.amount+=+m.amount||0;e.rate=+m.rate;e.unit=m.unit});return map}
 
@@ -85,6 +99,18 @@ function sheet(title,body,okLabel,onOk,extra){SHEET={onOk,busy:0};const p=$('#sh
 function close(){$('#sheet').classList.remove('on');document.body.style.overflow='';const was=SHEET;SHEET=null;if(was&&S.dirty){S.dirty=false;render()}}
 const inp=(n,l,v='',t='text',x='')=>`<label class="fl"><span>${l}</span><input class="in" name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'inputmode="decimal" step="any"':''} ${x}></label>`;
 const sel=(n,l,opts,v='')=>`<label class="fl"><span>${l}</span><select class="in" name="${n}">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
+const PK={};let pkn=0;
+const pick=(name,label,opts,v='',x='',newLabel='Use')=>{const id='pk'+(++pkn);PK[id]={opts,newLabel};return`<label class="fl"><span>${label}</span><div class="pk"><input class="in" ${name?`name="${name}"`:''} data-pk="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="sentences" ${x}><svg class="ico pkc"><use href="#i-chev"/></svg><div class="pkl" hidden></div></div></label>`};
+function pkShow(el,all){const P=PK[el.dataset.pk];if(!P)return;const box=el.parentNode.querySelector('.pkl'),q=key(el.value),ws=q.split(' ').filter(Boolean);
+ const hit=all||!q?P.opts:P.opts.filter(o=>{const h=key(o.v+' '+(o.g||'')+' '+(o.s||''));return ws.every(w=>h.includes(w))});
+ const exact=P.opts.some(o=>key(o.v)===q);let g0=null,h='';
+ const nw=q&&!exact?`<button type="button" class="pko new" data-v="${esc(el.value.trim())}">${I('plus')} ${esc(P.newLabel)} “${esc(el.value.trim())}”</button>`:'';
+ hit.slice(0,80).forEach(o=>{if(o.g&&o.g!==g0&&!q){g0=o.g;h+=`<div class="pkg">${esc(o.g)}</div>`}h+=`<button type="button" class="pko ${key(o.v)===q?'on':''}" data-v="${esc(o.v)}"><span>${esc(o.v)}</span>${o.s?`<small>${esc(o.s)}</small>`:''}</button>`});
+ h+=nw;if(!h)h='<div class="pkg">Nothing yet. Type to add.</div>';box.innerHTML=h;box.hidden=false}
+const pkHide=()=>$$('.pkl').forEach(b=>b.hidden=true);
+document.addEventListener('focusin',e=>{const el=e.target;pkHide();if(el.dataset&&el.dataset.pk)pkShow(el,true)});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.pk&&!el._pk)pkShow(el)},true);
+document.addEventListener('pointerdown',e=>{const o=e.target.closest('.pko');if(o){e.preventDefault();const el=o.closest('.pk').querySelector('input');el.value=o.dataset.v;el._pk=1;el.dispatchEvent(new Event('input',{bubbles:true}));el._pk=0;el.dispatchEvent(new Event('change',{bubbles:true}));pkHide();return}if(!e.target.closest('.pk'))pkHide()});
 const wa=(p,t)=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='92'+d.slice(1);return`https://wa.me/${d}?text=${encodeURIComponent(t)}`};
 
 /* ---------- views ---------- */
@@ -103,15 +129,19 @@ V.home=()=>{const nudge=isAdmin()&&S.noCode?`<div class="card row" style="backgr
 
 V.project=pid=>{const s=site(pid);if(!s)return`<div class="empty">Project not found or not assigned to you.</div>`;const c=S.cache[pid];
  if(!c){loadSite(pid).then(()=>{if(route().id===pid)render()}).catch(e=>toast(e.message));return`<div class="row"><a class="ib" href="#home">${I('back')}</a><h1>${esc(s.name)}</h1></div><div class="empty">Loading…</div>`}
- const tab=S.tab['p'+pid]||'Site tasks',tasks=c.tasks,cost=sum(tasks,t=>t.cost);
+ const tab=S.tab['p'+pid]||'Sites',tasks=c.tasks,cost=sum(tasks,t=>t.cost);const fl=(c.locs.some(l=>l.id===S.tab['fl'+pid])||S.tab['fl'+pid]==='none')?S.tab['fl'+pid]:'';
  const mineOnly=!isAdmin()&&S.tab.mine;const fe=isAdmin()?S.tab.fe||'':'',fm=isAdmin()?S.tab.fm||'':'';
- const shown=tasks.filter(t=>(!mineOnly||t.created_by===S.uid)&&(!fe||t.created_by===fe)&&(!fm||String(t.work_date).slice(0,7)===fm));
+ const shown=tasks.filter(t=>(!fl||(fl==='none'?!t.location_id:t.location_id===fl))&&(!mineOnly||t.created_by===S.uid)&&(!fe||t.created_by===fe)&&(!fm||String(t.work_date).slice(0,7)===fm));
  const months=[...new Set(tasks.map(t=>String(t.work_date).slice(0,7)))].sort().reverse(),people=[...new Set(tasks.map(t=>t.created_by))];
  const isNew=t=>Date.now()-new Date(t.created_at).getTime()<864e5;
  let body='';
- if(tab==='Site tasks')body=`${!isAdmin()?`<div class="tabs"><button class="${!S.tab.mine?'on':''}" data-a="mine" data-id="">All tasks</button><button class="${S.tab.mine?'on':''}" data-a="mine" data-id="1">Only mine</button></div>`:''}
-  ${isAdmin()&&tasks.length?`<div class="g2"><label class="fl"><span>Engineer</span><select class="in" data-a2="fe"><option value="">Everyone</option>${people.map(id=>`<option value="${id}" ${fe===id?'selected':''}>${esc(U(id).n)}</option>`).join('')}</select></label><label class="fl"><span>Month</span><select class="in" data-a2="fm"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${fm===m?'selected':''}>${new Date(m+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</option>`).join('')}</select></label></div>${fe||fm?`<div class="tiny">Showing ${shown.length} of ${tasks.length} tasks · ${rs(sum(shown,t=>t.cost))}</div>`:''}`:''}
-  <div class="list anim">${shown.map(t=>`<button class="li" data-a="task" data-id="${t.id}"><div class="ic sd">${I('road')}</div><div class="t"><b>${isNew(t)?'<span class="pill ok" style="margin-right:6px">New</span>':''}${esc(t.title)}${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}</b><span>${fd(t.work_date)}${t.from_point||t.to_point?` · ${esc(t.from_point)}${t.to_point?' to '+esc(t.to_point):''}`:''} · ${esc(who(t))}</span><span>${t.mats.length} material${t.mats.length===1?'':'s'}${t.photos.length?` · ${t.photos.length} photo${t.photos.length===1?'':'s'}`:''}</span></div><div class="r"><b>${rs(t.cost)}</b></div></button>`).join('')||'<div class="empty">No site tasks yet. Tap Add site task to log the first piece of work.</div>'}</div>`;
+ if(tab==='Site tasks')body=`<label class="fl"><span>Site</span><select class="in" data-a3="fl" data-id="${pid}"><option value="">All sites</option>${c.locs.map(l=>`<option value="${l.id}" ${fl===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}${tasks.some(t=>!t.location_id)?`<option value="none" ${fl==='none'?'selected':''}>No site given</option>`:''}</select></label>${!isAdmin()?`<div class="tabs"><button class="${!S.tab.mine?'on':''}" data-a="mine" data-id="">All tasks</button><button class="${S.tab.mine?'on':''}" data-a="mine" data-id="1">Only mine</button></div>`:''}
+  ${fl&&!(isAdmin()&&tasks.length)?`<div class="tiny">Showing ${shown.length} of ${tasks.length} tasks · ${rs(sum(shown,t=>t.cost))}</div>`:''}${isAdmin()&&tasks.length?`<div class="g2"><label class="fl"><span>Engineer</span><select class="in" data-a2="fe"><option value="">Everyone</option>${people.map(id=>`<option value="${id}" ${fe===id?'selected':''}>${esc(U(id).n)}</option>`).join('')}</select></label><label class="fl"><span>Month</span><select class="in" data-a2="fm"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${fm===m?'selected':''}>${new Date(m+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</option>`).join('')}</select></label></div>${fe||fm||fl?`<div class="tiny">Showing ${shown.length} of ${tasks.length} tasks · ${rs(sum(shown,t=>t.cost))}</div>`:''}`:''}
+  <div class="list anim">${shown.map(t=>`<button class="li" data-a="task" data-id="${t.id}"><div class="ic sd">${I('road')}</div><div class="t">${LN(pid,t.location_id)?`<span class="site">${esc(LN(pid,t.location_id))}</span>`:''}<b>${isNew(t)?'<span class="pill ok" style="margin-right:6px">New</span>':''}${esc(t.title)}${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}</b><span>${fd(t.work_date)}${t.from_point||t.to_point?` · ${esc(t.from_point)}${t.to_point?' to '+esc(t.to_point):''}`:''} · ${esc(who(t))}</span><span>${t.mats.length} material${t.mats.length===1?'':'s'}${t.photos.length?` · ${t.photos.length} photo${t.photos.length===1?'':'s'}`:''}</span></div><div class="r"><b>${rs(t.cost)}</b></div></button>`).join('')||'<div class="empty">No site tasks yet. Tap Add site task to log the first piece of work.</div>'}</div>`;
+ if(tab==='Sites'){const by={};tasks.forEach(t=>{const b=by[t.location_id||'none']||(by[t.location_id||'none']={n:0,cost:0,last:'',ppl:new Set()});b.n++;b.cost+=t.cost;if(t.work_date>b.last)b.last=t.work_date;b.ppl.add(who(t))});
+  const row=(id,name,b)=>`<button class="li" data-a="loc" data-id="${id}"><div class="ic">${I('pin')}</div><div class="t"><b>${esc(name)}</b><span>${b?`${b.n} site task${b.n===1?'':'s'} · last work ${fd(b.last)}`:'No work logged yet'}</span>${b?`<span>${esc([...b.ppl].join(', '))}</span>`:''}${b&&cost?`<div class="bar"><i style="width:${Math.max(2,b.cost/cost*100)}%"></i></div>`:''}</div><div class="r"><b>${rs(b?b.cost:0)}</b>${b&&cost?`<span class="tiny">${Math.round(b.cost/cost*100)}%</span>`:''}</div></button>`;
+  body=`<div class="row"><p class="tiny" style="margin:0;flex:1">Each site in this project with its own work and cost. Tap a site to open it.</p><button class="btn sm" data-a="locNew" data-id="${pid}">${I('plus')} Add site</button></div>
+  <div class="list anim">${c.locs.map(l=>row(l.id,l.name,by[l.id])).join('')}${by.none?row('none','No site given',by.none):''}${!c.locs.length&&!by.none?'<div class="empty">No sites yet. Tap Add site, or add one while logging a site task.</div>':''}</div>`}
  if(tab==='Materials'){const agg=Object.values(knownMats(pid)).sort((a,b)=>b.amount-a.amount);
   body=agg.length?`<p class="tiny" style="margin:0">Every material used on this project, added up across all site tasks. Tap one to see each entry.</p><div class="list anim">${agg.map(m=>`<button class="li" data-a="mat" data-id="${esc(key(m.name))}"><div class="ic">${I('box')}</div><div class="t"><b>${esc(m.name)}</b><span>${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}${Object.keys(m.units).length===1?` · avg ${rs(m.amount/(m.qty||1))} per ${esc(m.unit)}`:''}</span><div class="bar"><i style="width:${cost?Math.max(2,m.amount/cost*100):0}%"></i></div></div><div class="r"><b>${rs(m.amount)}</b><span class="tiny">${cost?Math.round(m.amount/cost*100):0}%</span></div></button>`).join('')}</div>`:'<div class="empty">Materials appear here as site tasks are added.</div>'}
  if(tab==='Team'){const eng=engineersOf(pid);const by={};tasks.forEach(t=>{const b=by[t.created_by]||(by[t.created_by]={n:0,cost:0});b.n++;b.cost+=t.cost});
@@ -121,7 +151,7 @@ V.project=pid=>{const s=site(pid);if(!s)return`<div class="empty">Project not fo
  return`<div class="row"><a class="ib" href="#home" aria-label="Back">${I('back')}</a><div style="flex:1"><div class="tiny">${esc(s.kind)}${s.location?' · '+esc(s.location):''}</div><h1>${esc(s.name)}</h1></div>${isAdmin()?`<button class="ib" data-a="siteEdit" data-id="${pid}" aria-label="Edit project">${I('edit')}</button>`:''}</div>
  <div class="g2">${stat(mineOnly?'My cost':'Total cost',rs(mineOnly?sum(shown,t=>t.cost):cost),1)}${stat('Site tasks',shown.length)}</div>
  ${isAdmin()?`<div class="row wrap"><button class="btn sm" data-a="report" data-id="${pid}">${I('print')} Report PDF</button><button class="btn sm" data-a="csv" data-id="${pid}">${I('doc')} Excel (CSV)</button></div>`:''}
- <div class="tabs">${(isAdmin()?['Site tasks','Materials','Team']:['Site tasks','Materials']).map(x=>`<button class="${tab===x?'on':''}" data-a="ptab" data-id="${x}">${x}</button>`).join('')}</div>${body}
+ <div class="tabs">${(isAdmin()?['Sites','Site tasks','Materials','Team']:['Sites','Site tasks','Materials']).map(x=>`<button class="${tab===x?'on':''}" data-a="ptab" data-id="${x}">${x}</button>`).join('')}</div>${body}
  ${s.status==='Active'||isAdmin()?`<button class="fab" data-a="taskNew" data-id="${pid}">${I('plus')} Add site task</button>`:''}`};
 
 V.team=()=>{if(!isAdmin())return V.home();const g=r=>S.users.filter(u=>u.role===r);
@@ -158,34 +188,38 @@ A.assign=d=>{const s=site(d.id);sheet('Engineers on '+s.name,`<div>${S.users.fil
 
 /* site task form: work done, materials with suggestions, optional photos */
 const DK=pid=>'bsb3-draft:'+S.uid+':'+pid;
-function matRow(m){return`<div class="mcard"><div class="mhead"><span class="mnum">Material </span><button type="button" class="ib del" data-a="delMat" aria-label="Remove this material">${I('trash')}</button></div>
- <label class="fl"><span>Material name</span><input class="in" data-k="name" list="matlist" value="${esc(m.name||'')}" placeholder="Type material name" autocomplete="off"></label><div class="hint" data-hint></div>
- <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label><label class="fl"><span>Unit</span><input class="in" data-k="unit" list="unitlist" value="${esc(m.unit||'')}"></label><label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label></div>
+function matRow(m,opts){return`<div class="mcard"><div class="mhead"><span class="mnum">Material </span><button type="button" class="ib del" data-a="delMat" aria-label="Remove this material">${I('trash')}</button></div>
+ ${pick('','Material',opts||MATS,m.name||'','data-k="name"','Add new material')}<div class="hint" data-hint></div>
+ <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label>${pick('','Unit',UNITS,m.unit||'','data-k="unit"')}<label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label></div>
  <div class="mamt" data-amt></div></div>`}
 A.taskNew=d=>taskForm(d.id,null);
 const stepHead=(n,t,s)=>`<div class="stp"><span class="sn">${n}</span><div><b>${t}</b><span>${s}</span></div></div>`;
-function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=null;if(!t){try{dr=JSON.parse(localStorage.getItem(DK(pid))||'null')}catch(e){}}
+function taskForm(pid,t){const s=site(pid),c=S.cache[pid],locs=c.locs;const known=knownMats(pid);
+ const mopts=[...Object.values(known).filter(k=>!MATS.some(o=>key(o.v)===key(k.name))).map(k=>({v:k.name,s:k.unit,g:'Used on this project',u:k.unit})),...MATS];let dr=null;if(!t){try{dr=JSON.parse(localStorage.getItem(DK(pid))||'null')}catch(e){}}
  const src=t||dr||{};const mats=(t?t.mats:src.mats)||[{}];const photos=(t?t.photos.map(p=>p.path):src.photos)||[];
- const more=!!(src.from_point||src.to_point||src.notes||(src.work_date&&src.work_date!==T));
  sheet((t?'Edit site task':'New site task'),`<div class="tiny" style="margin-top:-6px">${esc(s.name)}${dr?' · <span style="color:var(--ok);font-weight:600">your unsent draft is back</span>':''}</div>
- <section class="blk b1">${stepHead(1,'What work did you do?','Write it in your own words')}
-  <input class="in big" name="title" value="${esc(src.title||'')}" placeholder="Type the work done" autocomplete="off" autocapitalize="sentences" required>
-  <div class="q2"><label class="fl"><span>How much work? (optional)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label><label class="fl"><span>Unit</span><input class="in" name="unit" list="unitlist" value="${esc(src.unit||'')}"></label></div>
-  <details ${more?'open':''}><summary>More details: stretch, date, notes</summary><div class="form" style="margin-top:10px"><div class="g2">${inp('from_point','From',src.from_point||'','text','')}${inp('to_point','To',src.to_point||'','text','')}</div>${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
+ <section class="blk b1">${stepHead(1,'Where and what work?','Pick from the list or type your own')}
+  ${pick('loc','Site',locs.map(l=>({v:l.name,s:(c.tasks.filter(x=>x.location_id===l.id).length||'No')+' site tasks'})),src.loc||LN(pid,src.location_id)||(S.tab['fl'+pid]&&LN(pid,S.tab['fl'+pid]))||'','required','Add new site')}
+  ${pick('title','Work done',WORKS,src.title||'','required','Use')}
+  <div class="q2"><label class="fl"><span>Quantity of work</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label>${pick('unit','Unit',UNITS,src.unit||'')}</div>
+  <div class="g2">${inp('from_point','From (chainage / point)',src.from_point||'','text','autocomplete="off"')}${inp('to_point','To',src.to_point||'','text','autocomplete="off"')}</div>
+  <details ${(src.notes||(src.work_date&&src.work_date!==T))?'open':''}><summary>Date and notes</summary><div class="form" style="margin-top:10px">${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
  </section>
- <section class="blk b2">${stepHead(2,'Which materials did you use?','Name, how much, unit and price. Add as many as you need.')}
-  <div id="mats">${mats.map(matRow).join('')}</div>
+ <section class="blk b2">${stepHead(2,'Which materials did you use?','Search the list or type a new one. Add as many as you need.')}
+  <div id="mats">${mats.map(m=>matRow(m,mopts)).join('')}</div>
   <button type="button" class="btn addm" data-a="addMat">${I('plus')} Add another material</button>
  </section>
  <section class="blk b3">${stepHead(3,'Photos (optional)','Receipt or site progress. You can skip this.')}
   <div class="ph" id="phs"></div><div class="row wrap"><label class="btn">${I('camera')} Take photo<input type="file" accept="image/*" capture="environment" hidden id="pin"></label><label class="btn">${I('photo')} From gallery<input type="file" accept="image/*" multiple hidden id="pin2"></label><span class="tiny" id="pup"></span></div>
  </section>
  <div class="total"><span>Total cost of this work</span><span id="ttot">Rs 0</span></div>
- <datalist id="matlist">${Object.values(known).map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist><datalist id="unitlist">${UNITS.map(u=>`<option value="${u}">`).join('')}</datalist>`,t?'Save changes':'Submit',async f=>{
-  const rows=readMats();if(!f.title.trim()){toast('Step 1: write or tap what work was done');$('#sf [name=title]').focus();return false}
+ `,t?'Save changes':'Submit',async f=>{
+  const rows=readMats();if(!(f.loc||'').trim()){toast('Step 1: pick the site');$('#sf [name=loc]').focus();return false}if(!f.title.trim()){toast('Step 1: pick or type the work done');$('#sf [name=title]').focus();return false}
   if(rows.some(r=>r.name&&!(r.qty>0))){toast('Step 2: enter how much of each material');return false}
   const good=rows.filter(r=>r.name);
-  const task={site_id:pid,title:f.title.trim(),qty:String(f.qty).trim()===''?null:nv(f.qty),unit:(f.unit||'').trim(),from_point:(f.from_point||'').trim(),to_point:(f.to_point||'').trim(),work_date:f.work_date||T,notes:(f.notes||'').trim()};
+  const ln=f.loc.trim().replace(/\s+/g,' ');let loc=locs.find(l=>key(l.name)===key(ln));
+  if(!loc){loc=ok(await SB.from('bsb_locations').insert({project_id:pid,name:ln}).select().single());locs.push(loc)}
+  const task={location_id:loc.id,site_id:pid,title:f.title.trim(),qty:String(f.qty).trim()===''?null:nv(f.qty),unit:(f.unit||'').trim(),from_point:(f.from_point||'').trim(),to_point:(f.to_point||'').trim(),work_date:f.work_date||T,notes:(f.notes||'').trim()};
   let id=t&&t.id;
   if(t){ok(await SB.from('bsb_site_tasks').update(task).eq('id',id));ok(await SB.from('bsb_task_materials').delete().eq('task_id',id))}
   else id=ok(await SB.from('bsb_site_tasks').insert(task).select('id').single()).id;
@@ -199,23 +233,23 @@ function taskForm(pid,t){const s=site(pid);const known=knownMats(pid);let dr=nul
   await Promise.all([loadSite(pid),loadBase()]);render();toast(t?'Site task updated':'Saved · '+rs(sum(good,r=>r.qty*r.rate)))});
  const nv=v=>+String(v).replace(/[,\s]/g,'')||0;
  const readMats=()=>$$('#mats .mcard').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:nv(g('qty')),unit:g('unit'),rate:nv(g('rate'))}});
- const canon=n=>{const k=known[key(n)];return k?k.name:n.replace(/\s+/g,' ')};
+ const canon=n=>{const k=known[key(n)]||mopts.find(o=>key(o.v)===key(n));return k?(k.name||k.v):n.replace(/\s+/g,' ')};
  const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=nv(r.querySelector('[data-k=qty]').value),rt=nv(r.querySelector('[data-k=rate]').value);tot+=q*rt;const a=r.querySelector('[data-amt]');a.textContent=q&&rt?num(q)+' × '+num(rt)+' = '+rs(q*rt):'';a.hidden=!(q&&rt);
    const nm=r.querySelector('[data-k=name]').value,k=known[key(nm)],h=r.querySelector('[data-hint]');
    h.textContent=k?`✓ Used before here: ${Object.entries(k.units).map(([u,x])=>num(x)+' '+u).join(' + ')} so far · last price ${rs(k.rate)} per ${k.unit}`:'';h.hidden=!k});
   $('#ttot').textContent=rs(tot)};
  const showPh=()=>{$('#phs').innerHTML=photos.map(p=>pic(p,'Photo',1)).join('');hydrate($('#phs'))};
  const keep=()=>{if(t)return;try{const f=Object.fromEntries(new FormData($('#sf')));localStorage.setItem(DK(pid),JSON.stringify(Object.assign({},f,{mats:readMats(),photos})))}catch(e){}};
- $('#sf').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==='name'){const k=known[key(el.value)];if(k){const r=el.closest('.mcard'),u=r.querySelector('[data-k=unit]'),rt=r.querySelector('[data-k=rate]');if(!u.value)u.value=k.unit;if(!rt.value)rt.value=k.rate}}calc();keep()});
+ $('#sf').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==='name'){const r=el.closest('.mcard'),u=r.querySelector('[data-k=unit]'),rt=r.querySelector('[data-k=rate]'),k=known[key(el.value)],o=mopts.find(x=>key(x.v)===key(el.value));if(k){if(!u.value)u.value=k.unit;if(!rt.value)rt.value=k.rate}else if(o&&o.u&&!u.value)u.value=o.u}calc();keep()});
  const addPh=async e=>{for(const fl of [...e.target.files]){SHEET.busy++;$('#pup').textContent='Uploading…';try{photos.push(await upload(fl,'site/'+pid));showPh();keep()}catch(err){toast('Photo upload failed: '+err.message)}SHEET.busy--}$('#pup').textContent=SHEET&&SHEET.busy?'Uploading…':'';e.target.value=''};
  $('#pin').onchange=addPh;$('#pin2').onchange=addPh;
- A.addMat=()=>{$('#mats').insertAdjacentHTML('beforeend',matRow({}));$$('#mats [data-k=name]').pop().focus()};
+ A.addMat=()=>{$('#mats').insertAdjacentHTML('beforeend',matRow({},mopts));$$('#mats [data-k=name]').pop().focus()};
  A.delMat=(d,el)=>{if($$('#mats .mcard').length>1)el.closest('.mcard').remove();else el.closest('.mcard').querySelectorAll('input').forEach(i=>i.value='');calc();keep()};
  A.rmPhoto=d=>{const i=photos.indexOf(d.id);if(i>-1)photos.splice(i,1);showPh();keep()};
  calc();showPh();
 }
 A.task=d=>{const pid=route().id,c=S.cache[pid],t=c&&c.tasks.find(x=>x.id===d.id);if(!t)return;const mine=t.created_by===S.uid,can=isAdmin()||mine;
- sheet(t.title,`<div class="tiny" style="margin-top:-6px">${fd(t.work_date)} · by ${esc(who(t))}${t.updated_at&&t.updated_at.slice(0,16)!==t.created_at.slice(0,16)?' · edited':''}</div>
+ sheet(t.title,`<div class="tiny" style="margin-top:-6px">${LN(pid,t.location_id)?`<b>${esc(LN(pid,t.location_id))}</b> · `:''}${fd(t.work_date)} · by ${esc(who(t))}${t.updated_at&&t.updated_at.slice(0,16)!==t.created_at.slice(0,16)?' · edited':''}</div>
  <section class="blk b1">${stepHead(1,'Work done',esc(t.title))}${t.qty||t.from_point||t.to_point?`<div class="g2">${t.qty?`<div class="kv"><small>Quantity</small><b>${num(t.qty)} ${esc(t.unit)}</b></div>`:''}${t.from_point||t.to_point?`<div class="kv"><small>Stretch</small><b>${esc(t.from_point||'?')} → ${esc(t.to_point||'?')}</b></div>`:''}</div>`:''}${t.notes?`<p style="margin:0">${esc(t.notes)}</p>`:''}</section>
  <section class="blk b2">${stepHead(2,'Materials used',t.mats.length+' item'+(t.mats.length===1?'':'s'))}${t.mats.length?t.mats.map(m=>`<div class="mline"><div><b>${esc(m.name)}</b><span>${num(m.qty)} ${esc(m.unit)} × ${rs(m.rate)}</span></div><b>${rs(m.amount)}</b></div>`).join(''):'<p class="tiny" style="margin:0">No materials on this task.</p>'}</section>
  ${t.photos.length?`<section class="blk b3">${stepHead(3,'Photos',t.photos.length+' photo'+(t.photos.length===1?'':'s'))}<div class="ph">${t.photos.map(p=>pic(p.path)).join('')}</div></section>`:''}
@@ -226,6 +260,21 @@ A.taskDel=d=>{const pid=route().id,t=S.cache[pid].tasks.find(x=>x.id===d.id);
  sheet('Delete this site task?',`<p>“${esc(t.title)}” on ${fd(t.work_date)} with ${t.mats.length} materials (${rs(t.cost)}) will be removed for everyone. This cannot be undone.</p>`,'Delete',async()=>{const paths=t.photos.map(p=>p.path);ok(await SB.from('bsb_site_tasks').delete().eq('id',t.id));if(paths.length)SB.storage.from('bsb-files').remove(paths);await Promise.all([loadSite(pid),loadBase()]);render();toast('Deleted')})};
 A.mat=d=>{const pid=route().id,c=S.cache[pid];const rows=[];c.tasks.forEach(t=>t.mats.forEach(m=>{if(key(m.name)===d.id)rows.push({t,m})}));const k=knownMats(pid)[d.id];
  sheet(k.name,`<div class="g2">${stat('Total cost',rs(k.amount),1)}${stat('Total quantity',Object.entries(k.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + '))}</div><div class="card scroll" style="padding:6px 10px"><table><thead><tr><th>Date</th><th>Site task</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows.map(({t,m})=>`<tr><td>${fd(t.work_date)}</td><td>${esc(t.title)}<div class="tiny">${esc(who(t))}</div></td><td class="n">${num(m.qty)} ${esc(m.unit)}</td><td class="n">${num(m.rate)}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}</tbody></table></div>`)};
+
+/* sites inside a project */
+A.loc=d=>{const pid=route().id,c=S.cache[pid];const l=c.locs.find(x=>x.id===d.id);const tk=c.tasks.filter(t=>d.id==='none'?!t.location_id:t.location_id===d.id);const name=l?l.name:'No site given';
+ const agg={};tk.forEach(t=>t.mats.forEach(m=>{const e=agg[key(m.name)]||(agg[key(m.name)]={name:m.name,units:{},amount:0});e.units[m.unit]=(e.units[m.unit]||0)+(+m.qty||0);e.amount+=+m.amount||0}));
+ const work={};tk.forEach(t=>{if(!t.qty)return;const k=t.title+'|'+t.unit;work[k]=(work[k]||0)+(+t.qty)});
+ sheet(name,`<div class="g2">${stat('Cost of this site',rs(sum(tk,t=>t.cost)),1)}${stat('Site tasks',tk.length)}</div>
+  ${Object.keys(work).length?`<div class="card" style="padding:8px 12px"><div class="lab">Work done</div>${Object.entries(work).map(([k,q])=>{const [w,u]=k.split('|');return`<div class="mline"><div><b>${esc(w)}</b></div><b>${num(q)} ${esc(u)}</b></div>`}).join('')}</div>`:''}
+  ${Object.keys(agg).length?`<div class="card" style="padding:8px 12px"><div class="lab">Materials on this site</div>${Object.values(agg).sort((a,b)=>b.amount-a.amount).map(m=>`<div class="mline"><div><b>${esc(m.name)}</b><span>${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}</span></div><b>${rs(m.amount)}</b></div>`).join('')}</div>`:'<p class="tiny">No work logged on this site yet.</p>'}
+  <button type="button" class="btn" data-a="locTasks" data-id="${d.id}">${I('road')} See this site's tasks</button>
+  ${l&&isAdmin()?`${inp('name','Site name',l.name,'text','autocomplete="off"')}`:''}`,l&&isAdmin()?'Save name':null,l&&isAdmin()?async f=>{const n=(f.name||'').trim().replace(/\s+/g,' ');if(!n)return false;if(c.locs.some(x=>x.id!==l.id&&key(x.name)===key(n))){toast('Another site already has this name');return false}ok(await SB.from('bsb_locations').update({name:n}).eq('id',l.id));await loadSite(pid);render();toast('Saved')}:null,
+  l&&isAdmin()?`<button type="button" class="btn bad big" data-a="locDel" data-id="${l.id}">${I('trash')} Delete site</button>`:'')};
+A.locTasks=d=>{const pid=route().id;S.tab['fl'+pid]=d.id;S.tab['p'+pid]='Site tasks';close();render()};
+A.locNew=d=>{const pid=d.id,c=S.cache[pid];sheet('Add site',`<p class="tiny" style="margin:0">A site is one part of ${esc(site(pid).name)}, for example one road or one line.</p>${inp('name','Site name','','text','required autocomplete="off"')}`,'Add site',async f=>{const n=(f.name||'').trim().replace(/\s+/g,' ');if(!n){toast('Enter the site name');return false}
+ if(c.locs.some(x=>key(x.name)===key(n))){toast('This site is already there');return false}ok(await SB.from('bsb_locations').insert({project_id:pid,name:n}));await loadSite(pid);render();toast('Site added')})};
+A.locDel=async d=>{const pid=route().id,c=S.cache[pid];if(c.tasks.some(t=>t.location_id===d.id)){toast('This site has site tasks. Delete or move them first.');return}ok(await SB.from('bsb_locations').delete().eq('id',d.id));close();await loadSite(pid);render();toast('Site deleted')};
 
 /* team */
 const userForm=u=>`${inp('n','Full name',u.n||'','text','required')}${u.id?'':inp('ph','Mobile number (to sign in)','','tel','required placeholder="03xx-xxxxxxx"')}${u.id?'':inp('pw','Password (share with them)','','text','required minlength="6"')}${isSuper()||u.role==='Admin'?sel('role','Role',['Site Engineer','Admin'],u.role||'Site Engineer'):'<input type="hidden" name="role" value="Site Engineer">'}
@@ -246,12 +295,12 @@ A.userDel=async(d,el)=>{const u=S.users.find(x=>x.id===d.id);if(!u)return;
 /* report: print and CSV */
 A.report=d=>{const s=site(d.id),c=S.cache[d.id];if(!c)return;const agg=Object.values(knownMats(d.id)).sort((a,b)=>b.amount-a.amount),tot=sum(c.tasks,t=>t.cost);
  $('#print').innerHTML=`<div class="hd"><svg viewBox="140 188 565 217" style="width:55mm;height:21mm;color:#1F1E1C"><use href="#lgsrc" width="841.89" height="595.276"/></svg><div style="text-align:right"><b style="font-size:15pt">${esc(s.name)}</b><div>${esc(s.kind)}${s.location?' · '+esc(s.location):''}</div><div>Report ${fd(T)}</div></div></div>
- <p><b>Total cost: ${rs(tot)}</b> · ${c.tasks.length} site tasks</p><h3>Materials</h3><table><thead><tr><th>Material</th><th class="n">Quantity</th><th class="n">Amount</th></tr></thead><tbody>${agg.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}</tbody></table>
- <h3>Site tasks</h3>${c.tasks.slice().reverse().map(t=>`<div class="tk"><p style="margin:3mm 0 1mm"><b>${fd(t.work_date)} · ${esc(t.title)}</b>${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}${t.from_point||t.to_point?` · ${esc(t.from_point)} to ${esc(t.to_point)}`:''} · ${esc(who(t))}</p>${t.mats.length?`<table><tbody>${t.mats.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${num(m.qty)} ${esc(m.unit)}</td><td class="n">${num(m.rate)}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}<tr><td colspan="3"><b>Task total</b></td><td class="n"><b>${rs(t.cost)}</b></td></tr></tbody></table>`:''}</div>`).join('')}`;
+ <p><b>Total cost: ${rs(tot)}</b> · ${c.tasks.length} site tasks</p>${c.locs.length?`<h3>Sites</h3><table><thead><tr><th>Site</th><th class="n">Site tasks</th><th class="n">Cost</th></tr></thead><tbody>${c.locs.map(l=>{const tk=c.tasks.filter(t=>t.location_id===l.id);return`<tr><td>${esc(l.name)}</td><td class="n">${tk.length}</td><td class="n">${rs(sum(tk,t=>t.cost))}</td></tr>`}).join('')}</tbody></table>`:''}<h3>Materials</h3><table><thead><tr><th>Material</th><th class="n">Quantity</th><th class="n">Amount</th></tr></thead><tbody>${agg.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}</tbody></table>
+ <h3>Site tasks</h3>${c.tasks.slice().reverse().map(t=>`<div class="tk"><p style="margin:3mm 0 1mm"><b>${fd(t.work_date)} · ${LN(d.id,t.location_id)?esc(LN(d.id,t.location_id))+' · ':''}${esc(t.title)}</b>${t.qty?` · ${num(t.qty)} ${esc(t.unit)}`:''}${t.from_point||t.to_point?` · ${esc(t.from_point)} to ${esc(t.to_point)}`:''} · ${esc(who(t))}</p>${t.mats.length?`<table><tbody>${t.mats.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${num(m.qty)} ${esc(m.unit)}</td><td class="n">${num(m.rate)}</td><td class="n">${rs(m.amount)}</td></tr>`).join('')}<tr><td colspan="3"><b>Task total</b></td><td class="n"><b>${rs(t.cost)}</b></td></tr></tbody></table>`:''}</div>`).join('')}`;
  setTimeout(()=>window.print(),200)};
 A.csv=d=>{const s=site(d.id),c=S.cache[d.id];if(!c)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const lines=[['Date','Site task','Work qty','Work unit','From','To','Engineer','Material','Qty','Unit','Rate','Amount'].map(q).join(',')];
- c.tasks.slice().reverse().forEach(t=>(t.mats.length?t.mats:[{}]).forEach(m=>lines.push([t.work_date,t.title,t.qty??'',t.unit,t.from_point,t.to_point,who(t),m.name||'',m.qty??'',m.unit||'',m.rate??'',m.amount??''].map(q).join(','))));
+ const lines=[['Date','Site','Work done','Work qty','Work unit','From','To','Engineer','Material','Qty','Unit','Rate','Amount'].map(q).join(',')];
+ c.tasks.slice().reverse().forEach(t=>(t.mats.length?t.mats:[{}]).forEach(m=>lines.push([t.work_date,LN(d.id,t.location_id),t.title,t.qty??'',t.unit,t.from_point,t.to_point,who(t),m.name||'',m.qty??'',m.unit||'',m.rate??'',m.amount??''].map(q).join(','))));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download=s.name.replace(/[^\w ]+/g,'')+' '+T+'.csv';document.body.append(a);a.click();a.remove()};
 
 /* ---------- router ---------- */
@@ -269,11 +318,11 @@ function render(){if(!$('#app').classList.contains('on'))return;const r=route();
 addEventListener('hashchange',()=>{close();render()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,el)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)close()});
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.a2;if(k){S.tab[k]=e.target.value;render()}});
+document.addEventListener('change',e=>{const ds=e.target.dataset||{};if(ds.a2){S.tab[ds.a2]=e.target.value;render()}if(ds.a3){S.tab[ds.a3+ds.id]=e.target.value;render()}});
 
 /* live updates: when someone adds or edits work, refresh what is on screen */
 let liveCh=null,lt=null;
-function live(){if(liveCh)return;liveCh=SB.channel('bsb3');['bsb_site_tasks','bsb_task_materials','bsb_task_photos','bsb_sites'].forEach(t=>liveCh.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(lt);lt=setTimeout(async()=>{const r=route();try{await loadBase();if(r.v==='project')await loadSite(r.id)}catch(e){}if(!SHEET)render();else S.dirty=true},700)}));liveCh.subscribe()}
+function live(){if(liveCh)return;liveCh=SB.channel('bsb3');['bsb_site_tasks','bsb_task_materials','bsb_task_photos','bsb_sites','bsb_locations'].forEach(t=>liveCh.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(lt);lt=setTimeout(async()=>{const r=route();try{await loadBase();if(r.v==='project')await loadSite(r.id)}catch(e){}if(!SHEET)render();else S.dirty=true},700)}));liveCh.subscribe()}
 
 /* ---------- start ---------- */
 themeIcon();
