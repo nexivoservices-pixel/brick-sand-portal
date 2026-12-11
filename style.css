@@ -116,3 +116,6 @@ details summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0;f
 .li .site{display:inline-block;justify-self:start;font-size:11.5px;font-weight:700;color:var(--brick);background:var(--brick2);border-radius:6px;padding:2px 7px;margin-bottom:2px}
 .card .mline{background:none;border-left:0;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}.card .mline:last-child{border-bottom:0}
 .q .pk .in{padding-right:26px}.q .pkc{right:7px;width:15px;height:15px}.q .pkl{min-width:210px}
+.pkl{-webkit-overflow-scrolling:touch;touch-action:pan-y}.pko{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pkc{pointer-events:auto;cursor:pointer;padding:2px;box-sizing:content-box}.pk.open .pkc{transform:translateY(-50%) rotate(-90deg)}
+.pk.open .in{border-color:var(--brick)}

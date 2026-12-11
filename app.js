@@ -101,16 +101,30 @@ const inp=(n,l,v='',t='text',x='')=>`<label class="fl"><span>${l}</span><input c
 const sel=(n,l,opts,v='')=>`<label class="fl"><span>${l}</span><select class="in" name="${n}">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
 const PK={};let pkn=0;
 const pick=(name,label,opts,v='',x='',newLabel='Use')=>{const id='pk'+(++pkn);PK[id]={opts,newLabel};return`<label class="fl"><span>${label}</span><div class="pk"><input class="in" ${name?`name="${name}"`:''} data-pk="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="sentences" ${x}><svg class="ico pkc"><use href="#i-chev"/></svg><div class="pkl" hidden></div></div></label>`};
-function pkShow(el,all){const P=PK[el.dataset.pk];if(!P)return;const box=el.parentNode.querySelector('.pkl'),q=key(el.value),ws=q.split(' ').filter(Boolean);
- const hit=all||!q?P.opts:P.opts.filter(o=>{const h=key(o.v+' '+(o.g||'')+' '+(o.s||''));return ws.every(w=>h.includes(w))});
- const exact=P.opts.some(o=>key(o.v)===q);let g0=null,h='';
- const nw=q&&!exact?`<button type="button" class="pko new" data-v="${esc(el.value.trim())}">${I('plus')} ${esc(P.newLabel)} “${esc(el.value.trim())}”</button>`:'';
- hit.slice(0,80).forEach(o=>{if(o.g&&o.g!==g0&&!q){g0=o.g;h+=`<div class="pkg">${esc(o.g)}</div>`}h+=`<button type="button" class="pko ${key(o.v)===q?'on':''}" data-v="${esc(o.v)}"><span>${esc(o.v)}</span>${o.s?`<small>${esc(o.s)}</small>`:''}</button>`});
- h+=nw;if(!h)h='<div class="pkg">Nothing yet. Type to add.</div>';box.innerHTML=h;box.hidden=false}
-const pkHide=()=>$$('.pkl').forEach(b=>b.hidden=true);
-document.addEventListener('focusin',e=>{const el=e.target;pkHide();if(el.dataset&&el.dataset.pk)pkShow(el,true)});
+function pkShow(el,all){const P=PK[el.dataset.pk];if(!P)return;const box=el.parentNode.querySelector('.pkl'),q=all?'':key(el.value),ws=q.split(' ').filter(Boolean),cur=key(el.value);
+ const hit=!q?P.opts:P.opts.filter(o=>{const h=key(o.v+' '+(o.g||'')+' '+(o.s||''));return ws.every(w=>h.includes(w))});
+ const exact=P.opts.some(o=>key(o.v)===cur);let g0=null,h='';
+ hit.slice(0,90).forEach(o=>{if(o.g&&o.g!==g0&&!q){g0=o.g;h+=`<div class="pkg">${esc(o.g)}</div>`}h+=`<div class="pko ${key(o.v)===cur?'on':''}" role="option" data-v="${esc(o.v)}"><span>${esc(o.v)}</span>${o.s?`<small>${esc(o.s)}</small>`:''}</div>`});
+ const nw=cur&&!exact?`<div class="pko new" role="option" data-v="${esc(el.value.trim())}">${I('plus')} ${esc(P.newLabel)} “${esc(el.value.trim())}”</div>`:'';
+ h=(q&&!hit.length?nw:'')+h+(q&&hit.length?nw:'');if(!h)h='<div class="pkg">Nothing yet. Type to add.</div>';
+ $$('.pkl').forEach(b=>{if(b!==box)b.hidden=true});box.innerHTML=h;box.hidden=false;el.parentNode.classList.add('open');pkFit(el)}
+/* keep the open list on screen, above the keyboard */
+function pkFit(el){const box=el.parentNode.querySelector('.pkl');if(!box||box.hidden)return;const vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight;
+ let r=el.getBoundingClientRect();const pan=el.closest('.pan');
+ if(pan&&vh-r.bottom<220){pan.scrollTop+=r.top-140;r=el.getBoundingClientRect()}
+ box.style.maxHeight=Math.max(150,Math.min(320,vh-r.bottom-14))+'px'}
+const pkHide=()=>{$$('.pkl').forEach(b=>b.hidden=true);$$('.pk.open').forEach(x=>x.classList.remove('open'))};
+let pkY=null,pkMoved=false;
+document.addEventListener('focusin',e=>{const el=e.target;if(el.closest&&el.closest('.pkl'))return;if(el.dataset&&el.dataset.pk){pkShow(el,true);setTimeout(()=>pkFit(el),350)}else pkHide()});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.pk&&!el._pk)pkShow(el)},true);
-document.addEventListener('pointerdown',e=>{const o=e.target.closest('.pko');if(o){e.preventDefault();const el=o.closest('.pk').querySelector('input');el.value=o.dataset.v;el._pk=1;el.dispatchEvent(new Event('input',{bubbles:true}));el._pk=0;el.dispatchEvent(new Event('change',{bubbles:true}));pkHide();return}if(!e.target.closest('.pk'))pkHide()});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.pkl')){pkY=e.clientY;pkMoved=false;if(e.pointerType==='mouse')e.preventDefault();return}
+ const pk=e.target.closest('.pk');if(!pk){pkHide();return}});
+document.addEventListener('pointermove',e=>{if(pkY!==null&&Math.abs(e.clientY-pkY)>8)pkMoved=true},{passive:true});
+document.addEventListener('click',e=>{const o=e.target.closest('.pko');
+ if(o){e.preventDefault();e.stopPropagation();pkY=null;if(pkMoved)return;const el=o.closest('.pk').querySelector('input');el.value=o.dataset.v;el._pk=1;el.dispatchEvent(new Event('input',{bubbles:true}));el._pk=0;el.dispatchEvent(new Event('change',{bubbles:true}));pkHide();return}
+ const pk=e.target.closest('.pk');if(pk){if(e.target.tagName!=='INPUT')e.preventDefault();const el=pk.querySelector('input');const box=pk.querySelector('.pkl');
+  if(e.target.closest('.pkc')&&!box.hidden){pkHide();return}if(document.activeElement!==el)el.focus();if(box.hidden)pkShow(el,true)}},true);
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const el=document.activeElement;if(el&&el.dataset&&el.dataset.pk)pkFit(el)});
 const wa=(p,t)=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='92'+d.slice(1);return`https://wa.me/${d}?text=${encodeURIComponent(t)}`};
 
 /* ---------- views ---------- */
@@ -190,7 +204,7 @@ A.assign=d=>{const s=site(d.id);sheet('Engineers on '+s.name,`<div>${S.users.fil
 const DK=pid=>'bsb3-draft:'+S.uid+':'+pid;
 function matRow(m,opts){return`<div class="mcard"><div class="mhead"><span class="mnum">Material </span><button type="button" class="ib del" data-a="delMat" aria-label="Remove this material">${I('trash')}</button></div>
  ${pick('','Material',opts||MATS,m.name||'','data-k="name"','Add new material')}<div class="hint" data-hint></div>
- <div class="q"><label class="fl"><span>How much</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label>${pick('','Unit',UNITS,m.unit||'','data-k="unit"')}<label class="fl"><span>Price per unit (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label></div>
+ <div class="q"><label class="fl"><span>Quantity</span><input class="in" data-k="qty" inputmode="decimal" value="${esc(m.qty??'')}"></label>${pick('','Unit',UNITS,m.unit||'','data-k="unit"')}<label class="fl"><span>Unit price (Rs)</span><input class="in" data-k="rate" inputmode="decimal" value="${esc(m.rate??'')}"></label></div>
  <div class="mamt" data-amt></div></div>`}
 A.taskNew=d=>taskForm(d.id,null);
 const stepHead=(n,t,s)=>`<div class="stp"><span class="sn">${n}</span><div><b>${t}</b><span>${s}</span></div></div>`;
@@ -201,7 +215,7 @@ function taskForm(pid,t){const s=site(pid),c=S.cache[pid],locs=c.locs;const know
  <section class="blk b1">${stepHead(1,'Where and what work?','Pick from the list or type your own')}
   ${pick('loc','Site',locs.map(l=>({v:l.name,s:(c.tasks.filter(x=>x.location_id===l.id).length||'No')+' site tasks'})),src.loc||LN(pid,src.location_id)||(S.tab['fl'+pid]&&LN(pid,S.tab['fl'+pid]))||'','required','Add new site')}
   ${pick('title','Work done',WORKS,src.title||'','required','Use')}
-  <div class="q2"><label class="fl"><span>Quantity of work</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label>${pick('unit','Unit',UNITS,src.unit||'')}</div>
+  <div class="q2"><label class="fl"><span>Work done (length / area)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label>${pick('unit','Unit',UNITS,src.unit||'')}</div><div class="tiny" style="margin-top:-6px">Optional. How much of this work was finished, in length or area. Materials go in step 2.</div>
   <div class="g2">${inp('from_point','From (chainage / point)',src.from_point||'','text','autocomplete="off"')}${inp('to_point','To',src.to_point||'','text','autocomplete="off"')}</div>
   <details ${(src.notes||(src.work_date&&src.work_date!==T))?'open':''}><summary>Date and notes</summary><div class="form" style="margin-top:10px">${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
  </section>
@@ -234,7 +248,7 @@ function taskForm(pid,t){const s=site(pid),c=S.cache[pid],locs=c.locs;const know
  const nv=v=>+String(v).replace(/[,\s]/g,'')||0;
  const readMats=()=>$$('#mats .mcard').map(r=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{name:canon(g('name')),qty:nv(g('qty')),unit:g('unit'),rate:nv(g('rate'))}});
  const canon=n=>{const k=known[key(n)]||mopts.find(o=>key(o.v)===key(n));return k?(k.name||k.v):n.replace(/\s+/g,' ')};
- const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=nv(r.querySelector('[data-k=qty]').value),rt=nv(r.querySelector('[data-k=rate]').value);tot+=q*rt;const a=r.querySelector('[data-amt]');a.textContent=q&&rt?num(q)+' × '+num(rt)+' = '+rs(q*rt):'';a.hidden=!(q&&rt);
+ const calc=()=>{let tot=0;$$('#mats .mcard').forEach(r=>{const q=nv(r.querySelector('[data-k=qty]').value),rt=nv(r.querySelector('[data-k=rate]').value);tot+=q*rt;const a=r.querySelector('[data-amt]');const un=r.querySelector('[data-k=unit]').value.trim();a.textContent=q&&rt?`${num(q)}${un?' '+un:''} × ${rs(rt)} = ${rs(q*rt)}`:'';a.hidden=!(q&&rt);
    const nm=r.querySelector('[data-k=name]').value,k=known[key(nm)],h=r.querySelector('[data-hint]');
    h.textContent=k?`✓ Used before here: ${Object.entries(k.units).map(([u,x])=>num(x)+' '+u).join(' + ')} so far · last price ${rs(k.rate)} per ${k.unit}`:'';h.hidden=!k});
   $('#ttot').textContent=rs(tot)};
@@ -250,7 +264,7 @@ function taskForm(pid,t){const s=site(pid),c=S.cache[pid],locs=c.locs;const know
 }
 A.task=d=>{const pid=route().id,c=S.cache[pid],t=c&&c.tasks.find(x=>x.id===d.id);if(!t)return;const mine=t.created_by===S.uid,can=isAdmin()||mine;
  sheet(t.title,`<div class="tiny" style="margin-top:-6px">${LN(pid,t.location_id)?`<b>${esc(LN(pid,t.location_id))}</b> · `:''}${fd(t.work_date)} · by ${esc(who(t))}${t.updated_at&&t.updated_at.slice(0,16)!==t.created_at.slice(0,16)?' · edited':''}</div>
- <section class="blk b1">${stepHead(1,'Work done',esc(t.title))}${t.qty||t.from_point||t.to_point?`<div class="g2">${t.qty?`<div class="kv"><small>Quantity</small><b>${num(t.qty)} ${esc(t.unit)}</b></div>`:''}${t.from_point||t.to_point?`<div class="kv"><small>Stretch</small><b>${esc(t.from_point||'?')} → ${esc(t.to_point||'?')}</b></div>`:''}</div>`:''}${t.notes?`<p style="margin:0">${esc(t.notes)}</p>`:''}</section>
+ <section class="blk b1">${stepHead(1,'Work done',esc(t.title))}${t.qty||t.from_point||t.to_point?`<div class="g2">${t.qty?`<div class="kv"><small>Work done</small><b>${num(t.qty)} ${esc(t.unit)}</b></div>`:''}${t.from_point||t.to_point?`<div class="kv"><small>Stretch</small><b>${esc(t.from_point||'?')} → ${esc(t.to_point||'?')}</b></div>`:''}</div>`:''}${t.notes?`<p style="margin:0">${esc(t.notes)}</p>`:''}</section>
  <section class="blk b2">${stepHead(2,'Materials used',t.mats.length+' item'+(t.mats.length===1?'':'s'))}${t.mats.length?t.mats.map(m=>`<div class="mline"><div><b>${esc(m.name)}</b><span>${num(m.qty)} ${esc(m.unit)} × ${rs(m.rate)}</span></div><b>${rs(m.amount)}</b></div>`).join(''):'<p class="tiny" style="margin:0">No materials on this task.</p>'}</section>
  ${t.photos.length?`<section class="blk b3">${stepHead(3,'Photos',t.photos.length+' photo'+(t.photos.length===1?'':'s'))}<div class="ph">${t.photos.map(p=>pic(p.path)).join('')}</div></section>`:''}
  <div class="total"><span>Total cost of this work</span><span>${rs(t.cost)}</span></div>`,null,null,
