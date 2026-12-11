@@ -16,14 +16,15 @@ const P={calc:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 
 $('#icons').innerHTML=Object.entries(P).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('');
 const I=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
 const KINDS=['Land development','Road','Pipeline','Sewerage / drainage','Electrification','Other'];
-const UNITS=[['cum','cubic meter'],['cft','cubic feet'],['rft','running feet'],['m','meter'],['km','kilometer'],['sft','square feet'],['sq m','square meter'],['ton','ton'],['kg','kilogram'],['bag','bag'],['nos','number of pieces'],['ltr','litre'],['trip','trip / trolley / tanker'],['hour','hour'],['day','day'],['job','lump sum']].map(([v,s])=>({v,s}));
+const UNITS=[['rft','running feet'],['sft','square feet'],['cft','cubic feet'],['cum','cubic meter'],['m','meter'],['sq m','square meter'],['km','kilometer'],['ton','ton'],['kg','kilogram'],['bag','bag'],['nos','number of pieces'],['ltr','litre'],['trip','trip / trolley / tanker'],['hour','hour'],['day','day'],['job','lump sum']].map(([v,s])=>({v,s}));
 const STAGES=['Excavation','Dressing','Lean','Bed','Wall right','Wall left','Top slab','Bitumen','Backfill'];
 const WORKS=[...STAGES.map((v,i)=>({v,s:'Stage '+(i+1),g:'Drain / culvert stages, in order'})),...['Survey and layout','Clearing and grubbing','Earth filling','Compaction','Sub-grade preparation','Sub-base laying','Base course laying','Prime coat','Tack coat','Asphalt base course','Asphalt wearing course','Slab pouring','Steel fixing','Shuttering','Kerb stone laying','Footpath / tuff tiles','Sewerage line laying','Manhole construction','Storm water drain','Culvert','Water supply line','Electric line / street lights','Boundary wall','Brick masonry','Plaster','Curing','Road marking','Demolition','Cleaning'].map(v=>({v,g:'Other work'}))];
 const isStage=t=>STAGES.some(x=>key(x)===key(t));
 /* unit conversion for totals: weight to ton, volume to cubic meter */
 const CFT=35.3147;
 const nv=v=>+String(v).replace(/[,\s]/g,'')||0;
-const conv=(q,f,t)=>{q=+q||0;f=(f||'').toLowerCase().trim();t=(t||'').toLowerCase().trim();if(f===t)return q;const k=f+'>'+t;return({'kg>ton':q/1000,'ton>kg':q*1000,'cft>cum':q/CFT,'cum>cft':q*CFT})[k]??null};
+const conv=(q,f,t)=>{q=+q||0;f=(f||'').toLowerCase().trim();t=(t||'').toLowerCase().trim();if(f===t)return q;const k=f+'>'+t;return({'kg>ton':q/1000,'ton>kg':q*1000,'cft>cum':q/CFT,'cum>cft':q*CFT,'m>rft':q*3.28084,'rft>m':q/3.28084,'km>rft':q*3280.84,'sq m>sft':q*10.7639,'sft>sq m':q/10.7639})[k]??null};
+const toFt=(q,u)=>{for(const ft of['rft','sft','cft']){const v=conv(q,u,ft);if(v!=null)return[v,ft]}return[+q||0,u]};
 const isConc=n=>/^concrete|ready.?mix/i.test(n),isSteel=n=>/^steel bar/i.test(n);
 /* concrete (cum), steel (ton) and cost for a group of site tasks */
 function mix(tk){let cum=0,ton=0,cost=0;tk.forEach(t=>{cost+=t.cost;t.mats.forEach(m=>{if(isConc(m.name)){const v=conv(m.qty,m.unit,'cum');if(v!=null)cum+=v}if(isSteel(m.name)){const v=conv(m.qty,m.unit,'ton');if(v!=null)ton+=v}})});return{cum,ton,cost}}
@@ -228,7 +229,7 @@ function taskForm(pid,t){const s=site(pid),c=S.cache[pid],locs=c.locs;const know
  <section class="blk b1">${stepHead(1,'Where and what work?','Pick from the list or type your own')}
   ${pick('loc','Site',locs.map(l=>({v:l.name,s:(c.tasks.filter(x=>x.location_id===l.id).length||'No')+' site tasks'})),src.loc||LN(pid,src.location_id)||(S.tab['fl'+pid]&&LN(pid,S.tab['fl'+pid]))||'','required','Add new site')}
   ${pick('title','Work done',WORKS,src.title||'','required','Use')}
-  <div class="q2"><label class="fl"><span>Work done (length / area)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label>${pick('unit','Unit',UNITS,src.unit||'')}</div><div class="tiny" style="margin-top:-6px">Optional. How much of this work was finished. Materials go in step 2.</div><button type="button" class="ftb" data-a="ftc">${I('calc')} Calculate in feet</button>
+  <div class="q2"><label class="fl"><span>Work done (in feet)</span><input class="in" name="qty" inputmode="decimal" value="${esc(src.qty??'')}"></label>${pick('unit','Unit',UNITS,src.unit||(t?'':'rft'))}</div><div class="tiny" style="margin-top:-6px">Optional. How much of this work was finished. Materials go in step 2.</div><button type="button" class="ftb" data-a="ftc">${I('calc')} Calculate in feet</button>
   <div class="g2">${inp('from_point','From (chainage / point)',src.from_point||'','text','autocomplete="off"')}${inp('to_point','To',src.to_point||'','text','autocomplete="off"')}</div>
   <details ${(src.notes||(src.work_date&&src.work_date!==T))?'open':''}><summary>Date and notes</summary><div class="form" style="margin-top:10px">${inp('work_date','Date',src.work_date||T,'date')}<label class="fl"><span>Notes</span><textarea class="in" name="notes">${esc(src.notes||'')}</textarea></label></div></details>
  </section>
@@ -298,9 +299,9 @@ A.mat=d=>{const pid=route().id,c=S.cache[pid];const rows=[];c.tasks.forEach(t=>t
 function stageChips(tk){const done=new Set(tk.filter(t=>isStage(t.title)).map(t=>key(t.title)));if(!done.size)return'';
  return`<div class="stg" aria-label="${done.size} of ${STAGES.length} stages logged">${STAGES.map(x=>`<i class="${done.has(key(x))?'on':''}">${esc(x)}</i>`).join('')}</div>`}
 function stageTable(tk){const rows=[];const used=new Set(tk.map(t=>key(t.title)));
- STAGES.concat([...new Set(tk.map(t=>t.title))].filter(x=>!isStage(x))).forEach(x=>{const g=tk.filter(t=>key(t.title)===key(x));if(!g.length&&!isStage(x))return;if(!g.length&&!tk.some(t=>isStage(t.title)))return;const m=mix(g);rows.push({x,n:g.length,...m,st:isStage(x)})});
+ STAGES.concat([...new Set(tk.map(t=>t.title))].filter(x=>!isStage(x))).forEach(x=>{const g=tk.filter(t=>key(t.title)===key(x));if(!g.length&&!isStage(x))return;if(!g.length&&!tk.some(t=>isStage(t.title)))return;const m=mix(g);const wk={};g.forEach(t=>{if(!t.qty)return;const [q,u]=toFt(t.qty,t.unit);wk[u]=(wk[u]||0)+q});rows.push({x,n:g.length,...m,st:isStage(x),wk:Object.entries(wk).map(([u,q])=>d2(q)+' '+u).join(' + ')})});
  if(!rows.length)return'';
- return`<div class="card" style="padding:8px 12px"><div class="lab">By stage: concrete, steel and cost</div><table class="st"><thead><tr><th>Stage / work</th><th>Concrete m³</th><th>Steel ton</th><th>Cost</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n?'':'no'}"><td>${r.n?'✓ ':''}${esc(r.x)}</td><td>${r.cum?d2(r.cum):'–'}</td><td>${r.ton?d2(r.ton):'–'}</td><td>${r.n?rs(r.cost):'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${d2(sum(rows,r=>r.cum))}</td><td>${d2(sum(rows,r=>r.ton))}</td><td>${rs(sum(rows,r=>r.cost))}</td></tr></tfoot></table></div>`}
+ return`<div class="card" style="padding:8px 12px"><div class="lab">By stage: concrete, steel and cost</div><table class="st"><thead><tr><th>Stage / work</th><th>Concrete m³</th><th>Steel ton</th><th>Cost</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n?'':'no'}"><td>${r.n?'✓ ':''}${esc(r.x)}${r.wk?`<small class="wk">${esc(r.wk)}</small>`:''}</td><td>${r.cum?d2(r.cum):'–'}</td><td>${r.ton?d2(r.ton):'–'}</td><td>${r.n?rs(r.cost):'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${d2(sum(rows,r=>r.cum))}</td><td>${d2(sum(rows,r=>r.ton))}</td><td>${rs(sum(rows,r=>r.cost))}</td></tr></tfoot></table></div>`}
 /* steel and stock: received minus used */
 function stockRows(pid){const c=S.cache[pid];const by={};
  c.stock.forEach(k=>{const e=by[key(k.name)]||(by[key(k.name)]={name:k.name,unit:k.unit,rec:0,used:0,odd:0,n:0});const v=conv(k.qty,k.unit,e.unit);if(v==null)e.odd++;else e.rec+=v;e.n++});
@@ -324,7 +325,7 @@ A.stockDel=async(d,el)=>{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.classL
 /* sites inside a project */
 A.loc=d=>{const pid=route().id,c=S.cache[pid];const l=c.locs.find(x=>x.id===d.id);const tk=c.tasks.filter(t=>d.id==='none'?!t.location_id:t.location_id===d.id);const name=l?l.name:'No site given';
  const agg={};tk.forEach(t=>t.mats.forEach(m=>{const e=agg[key(m.name)]||(agg[key(m.name)]={name:m.name,units:{},amount:0});e.units[m.unit]=(e.units[m.unit]||0)+(+m.qty||0);e.amount+=+m.amount||0}));
- const work={};tk.forEach(t=>{if(!t.qty)return;const k=t.title+'|'+t.unit;work[k]=(work[k]||0)+(+t.qty)});
+ const work={};tk.forEach(t=>{if(!t.qty)return;const [q,u]=toFt(t.qty,t.unit);const k=t.title+'|'+u;work[k]=(work[k]||0)+q});
  sheet(name,`<div class="g2">${stat('Cost of this site',rs(sum(tk,t=>t.cost)),1)}${stat('Site tasks',tk.length)}</div>${stageChips(tk)}${stageTable(tk)}
   ${Object.keys(work).length?`<div class="card" style="padding:8px 12px"><div class="lab">Work done</div>${Object.entries(work).map(([k,q])=>{const [w,u]=k.split('|');return`<div class="mline"><div><b>${esc(w)}</b></div><b>${num(q)} ${esc(u)}</b></div>`}).join('')}</div>`:''}
   ${Object.keys(agg).length?`<div class="card" style="padding:8px 12px"><div class="lab">Materials on this site</div>${Object.values(agg).sort((a,b)=>b.amount-a.amount).map(m=>`<div class="mline"><div><b>${esc(m.name)}</b><span>${Object.entries(m.units).map(([u,q])=>num(q)+' '+esc(u)).join(' + ')}</span></div><b>${rs(m.amount)}</b></div>`).join('')}</div>`:'<p class="tiny">No work logged on this site yet.</p>'}
