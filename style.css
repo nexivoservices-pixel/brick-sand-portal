@@ -138,3 +138,9 @@ table.st small.wk{display:block;font-weight:400;font-size:11.5px;color:var(--mut
 .stg i.ip{background:light-dark(#FFF4DC,#3A2C0E);color:light-dark(#8A5B00,#F3C463);opacity:1}
 small.ipt{font-weight:500;color:light-dark(#8A5B00,#F3C463)}
 .total{gap:12px}
+/* reports and PDF */
+.tick{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;min-height:40px;cursor:pointer}.tick input{width:20px;height:20px;accent-color:var(--brick)}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 6px}.dayh b{font-size:15px}.dayh span{font-size:13px;color:var(--mut)}
+.pdfwait{display:grid;place-items:center;gap:10px;padding:26px 0}.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--brick);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn[disabled]{opacity:.45;pointer-events:none}
